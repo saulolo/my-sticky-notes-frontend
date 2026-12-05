@@ -36,6 +36,10 @@ export function createAbout(handlers: AboutHandlers): AboutView {
         <ul class="about-points">
           <li>Cada día tiene sus tareas: Ayer, Hoy, Mañana e historial de los últimos días.</li>
           <li>Cada día empieza limpio; con un clic traes las tareas de ayer, sin marcar.</li>
+          <li>Ordena tareas y subtareas arrastrándolas.</li>
+          <li>Cada día tiene un bloc de notas con negrita, cursiva, subrayado, tachado y viñetas.</li>
+          <li>Guarda grupos de tareas en Plantillas y cópialos a Hoy con un clic.</li>
+          <li>Aviso por hora: suena y muestra una notificación cuando llega la hora de una tarea pendiente.</li>
           <li>Fija la nota para anclarla al borde derecho de la pantalla y que se abra al iniciar Windows.</li>
           <li>Todo se guarda automáticamente y solo en este equipo: sin cuenta, sin nube y sin internet.</li>
           <li>Se conservan los últimos 5 días; los anteriores se borran.</li>
