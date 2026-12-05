@@ -105,7 +105,7 @@ Archivos que cambian:
 - [x] README: badges, botón de descarga y Metadatos dicen 1.0.0; Requisitos con las medidas de la 1.0.0; existe "Novedades en 1.0.0"; ningún texto dice que los pendientes pasan solos al día siguiente.
 - [x] Tras las pruebas, `%APPDATA%\my-sticky-notes\` no existe y la 1.0.0 instalada arranca vacía en Hoy.
 - [x] `CLAUDE.md` menciona SPEC 14.
-- [ ] (Con OK del usuario) existe el tag `v1.0.0` en GitHub y la Release "My Sticky Notes 1.0.0" con el `.exe` adjunto; `releases/latest` lleva a ella.
+- [x] (Con OK del usuario) existe el tag `v1.0.0` en GitHub y la Release "My Sticky Notes 1.0.0" con el `.exe` adjunto; `releases/latest` lleva a ella.
 
 ---
 
