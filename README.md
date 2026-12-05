@@ -23,7 +23,7 @@ Cada día empieza limpio, con un clic traes las tareas de ayer y todo se guarda 
 
 <br>
 
-<img src="docs/img/nota.png" alt="La nota libre con las tareas de hoy, subtareas y progreso" width="360">
+<img src="docs/img/nota.png" alt="La nota libre con las tareas de hoy, subtareas, contador de subtareas y anillo de progreso" width="360">
 
 <sub>Capturas con datos de ejemplo.</sub>
 
@@ -86,13 +86,21 @@ Cada día empieza limpio, con un clic traes las tareas de ayer y todo se guarda 
 
 Primera versión estable. Respecto a la 0.1.0:
 
-- **Traer tareas de ayer:** cada día empieza limpio y un botón copia, sin marcar, la lista del último día con tareas.
-- **Orden manual:** arrastra las tareas para ponerlas donde quieras; la hora ya no decide el orden.
-- **Subtareas:** contador `hechas/total`, clic en la tarea para plegarlas y botón **Marcar todas** del día; ancho de la nota ajustable.
-- **Arrastrar subtareas:** reordénalas o pásalas a otra tarea del mismo día.
-- **Aviso por hora:** suena y muestra una notificación de Windows cuando llega la hora de una tarea pendiente.
-- **Plantillas:** grupos de tareas con nombre que copias a Hoy con un clic, y botón **Borrar todas** del día.
-- **Notas del día:** un bloc de notas por día con negrita, cursiva, subrayado, tachado y viñetas.
+- **[Traer tareas de ayer](#-cómo-cambian-los-días):** cada día empieza limpio y un botón copia, sin marcar, la lista del último día con tareas.
+- **[Orden manual](#2-tareas-y-subtareas):** arrastra las tareas para ponerlas donde quieras; la hora ya no decide el orden.
+- **[Subtareas](#2-tareas-y-subtareas):** contador `hechas/total`, clic en la tarea para plegarlas y botón **Marcar todas** del día; ancho de la nota ajustable.
+- **[Arrastrar subtareas](#2-tareas-y-subtareas):** reordénalas o pásalas a otra tarea del mismo día.
+- **[Aviso por hora](#aviso-por-hora):** suena y muestra una notificación de Windows cuando llega la hora de una tarea pendiente.
+- **[Plantillas](#5-plantillas):** grupos de tareas con nombre que copias a Hoy con un clic, y botón **Borrar todas** del día.
+- **[Notas del día](#4-notas-del-día):** un bloc de notas por día con negrita, cursiva, subrayado, tachado y viñetas.
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/img/plantillas.png" alt="Pestaña Plantillas con tres grupos de tareas, uno plegado" width="220"><br><sub><b>Plantillas</b></sub></td>
+<td align="center" width="33%"><img src="docs/img/notas-del-dia.png" alt="Bloc de notas de Mañana con negrita, cursiva, subrayado, viñetas y tachado" width="220"><br><sub><b>Notas del día</b></sub></td>
+<td align="center" width="33%"><img src="docs/img/traer-ayer.png" alt="Hoy vacío con el botón Traer tareas de ayer" width="220"><br><sub><b>Traer tareas de ayer</b></sub></td>
+</tr>
+</table>
 
 Al actualizar desde la 0.1.0 tus tareas se conservan; cada día se ordena por hora una sola vez y desde ahí mandas tú.
 
@@ -100,7 +108,7 @@ Al actualizar desde la 0.1.0 tus tareas se conservan; cada día se ordena por ho
 
 ## 🚀 Instalación
 
-<p align="center"><img src="docs/img/instalador.png" alt="Bienvenida del asistente de instalación" width="503"></p>
+<p align="center"><img src="docs/img/instalador.png" alt="Bienvenida del asistente de instalación de la versión 1.0.0" width="500"></p>
 
 **1. Descarga** → `My Sticky Notes Setup <versión>.exe` desde [Releases](https://github.com/saulolo/my-sticky-notes-frontend/releases).
 
@@ -155,6 +163,8 @@ Junto al anillo están **+** (Nueva tarea) y **Notas del día** (ver [Notas del 
 
 #### Aviso por hora
 
+<p align="center"><img src="docs/img/aviso.png" alt="Notificación de Windows de My Sticky Notes: Es hora: 21:00, con dos tareas" width="363"></p>
+
 A la derecha del renglón hay una campana con un **interruptor**. Siempre está visible con la nota expandida, en todas las pestañas, y empieza **apagado**; su estado se recuerda.
 
 - **Cuándo avisa:** a cada hora en punto (`14:00`, `15:00`…), si **hoy** hay al menos una tarea **sin hacer** con esa hora. Varias tareas a la misma hora dan un solo aviso. Las subtareas no cuentan, y da igual qué pestaña tengas abierta.
@@ -168,6 +178,8 @@ A la derecha del renglón hay una campana con un **interruptor**. Siempre está 
 
 ### 4. Notas del día
 
+<p align="center"><img src="docs/img/notas-del-dia.png" alt="Bloc de notas de Mañana debajo de sus tareas, con negrita, cursiva, subrayado, viñetas y tachado" width="300"></p>
+
 Cada día (Hoy, Ayer, Mañana y los del historial) tiene un **bloc de notas** propio para texto libre: ideas, datos o recordatorios que no son tareas.
 
 - **Abrirlo:** con el botón **Notas del día** (icono de cuaderno, junto al **+**). Aparece en un panel debajo de la última tarea, con el cursor listo. Un día que ya tiene nota lo muestra siempre.
@@ -179,6 +191,8 @@ Cada día (Hoy, Ayer, Mañana y los del historial) tiene un **bloc de notas** pr
 - Las notas no cuentan en el progreso ni dan aviso por hora. Plantillas no tiene bloc.
 
 ### 5. Plantillas
+
+<p align="center"><img src="docs/img/plantillas.png" alt="Pestaña Plantillas con los grupos Lunes de oficina, Cierre de mes (plegado) y Rutina de mañana" width="300"></p>
 
 La pestaña **Plantillas** (el icono a la izquierda de la fila de días) guarda listas que repites, por ejemplo una por empresa o por tipo de día.
 
@@ -233,6 +247,8 @@ flowchart LR
     class B,C keep
     class D clean
 ```
+
+<p align="center"><img src="docs/img/traer-ayer.png" alt="Hoy sin tareas con el botón Traer tareas de ayer" width="300"></p>
 
 El botón **Traer tareas de ayer** aparece dentro de la lista vacía de Hoy, solo en esa pestaña, y se usa una vez al día (si borras todo después, no vuelve hasta el día siguiente). Las copias conservan hora, texto y orden, quedan desmarcadas y Ayer no cambia. Si ese día tiene nota y Hoy no, la nota también se copia. Un día pasado que solo tiene nota se conserva y aparece en el historial, pero no hace aparecer el botón.
 

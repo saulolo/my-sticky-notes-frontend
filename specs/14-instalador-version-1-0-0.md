@@ -84,6 +84,9 @@ Archivos que cambian:
 6. **Recorrido de funciones nuevas** en la app instalada (con los datos de prueba del paso 5): traer tareas de ayer, arrastrar tareas y subtareas, chip `hechas/total` y "Marcar todas", "Borrar todas", plantillas (crear grupo, tareas, "Copiar a Hoy"), bloc de notas con formato, aviso por hora (sonido + notificación de Windows con el nombre y el icono de la app). Medir la memoria de la app abierta y el tamaño de la carpeta instalada. Al terminar: cerrar la app y borrar `%APPDATA%\my-sticky-notes\` (solo datos de prueba); la 1.0.0 queda instalada y arranca vacía.
 7. **Documentación.** README (badges, descarga, Metadatos, Requisitos con las medidas de los pasos 3 y 6, "Novedades en 1.0.0", revisión de contradicciones) y `CLAUDE.md`.
 8. **Release v1.0.0** (solo cuando el usuario lo pida): commit, `git tag v1.0.0`, `git push origin v1.0.0`, `gh release create v1.0.0 "dist/My Sticky Notes Setup 1.0.0.exe"` con título y notas en español. Comprobar que el botón de descarga del README (`releases/latest`) lleva a la 1.0.0.
+9. **Capturas del README con la 1.0.0** (añadido durante la implementación, a petición del usuario):
+   - 9a. Rehacer `docs/img/nota.png`, `anclada.png`, `colapsada.png`, `acerca-de.png` e `instalador.png` con la 1.0.0 instalada (`--user-data-dir` temporal con datos de ejemplo) y añadir `plantillas.png`, `notas-del-dia.png`, `traer-ayer.png` y `aviso.png`. Mismo formato que las de SPEC 06: solo la nota, escala 1,25, esquinas transparentes.
+   - 9b. Poner las imágenes nuevas en sus secciones del README y ajustar los textos que las acompañan.
 
 ---
 
@@ -106,6 +109,7 @@ Archivos que cambian:
 - [x] Tras las pruebas, `%APPDATA%\my-sticky-notes\` no existe y la 1.0.0 instalada arranca vacía en Hoy.
 - [x] `CLAUDE.md` menciona SPEC 14.
 - [x] (Con OK del usuario) existe el tag `v1.0.0` en GitHub y la Release "My Sticky Notes 1.0.0" con el `.exe` adjunto; `releases/latest` lleva a ella.
+- [x] Las capturas del README son de la 1.0.0 (datos de ejemplo) e incluyen Plantillas, Notas del día, "Traer tareas de ayer" y el aviso por hora.
 
 ---
 
@@ -124,6 +128,7 @@ Archivos que cambian:
 - **Memoria ~110 MB** (añadido durante la implementación). Conjunto de trabajo privado de todos los procesos: ~107 MB, redondeado hacia arriba. Descarga (119 MB) y disco (373 MB) siguen en ~120 MB y ~400 MB.
 - **«Acerca de» con scroll también al alto por defecto** (observación de la implementación). Con las 4 viñetas nuevas, el panel ya no cabe sin scroll a 540 px (libre) ni a 816 px (anclada); se lee completo haciendo scroll, sin desbordar en ancho. Se acepta según el Alcance («si no cabe en alto, hace scroll»).
 - **Frase de «Propósito» del README** (añadido durante la implementación). «que no dejara tareas olvidadas en días pasados» → «que con un clic me trajera las tareas de ayer», para no sugerir que los pendientes pasan solos (decisión del usuario).
+- **Capturas nuevas en el README** (añadido durante la implementación, después de publicar la Release). Las imágenes de `docs/img/` eran de la 0.1.0 y no mostraban nada de SPEC 07–13. No cambian el `.exe` ni la Release: el README se sirve desde `main`.
 
 ---
 
