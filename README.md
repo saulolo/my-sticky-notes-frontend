@@ -12,18 +12,18 @@ Cada día empieza limpio, con un clic traes las tareas de ayer y todo se guarda 
 <sub>**My Sticky Notes · Organiza tu día sin salir del escritorio.**</sub>
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d4?style=for-the-badge&logo=windows&logoColor=white)
-![Versión](https://img.shields.io/badge/versión-0.1.0-F5C451?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.0.0-F5C451?style=for-the-badge)
 ![100% local](https://img.shields.io/badge/datos-100%25%20en%20tu%20PC-34c38f?style=for-the-badge)
 ![Electron + TypeScript](https://img.shields.io/badge/Electron%20·%20TypeScript-vanilla-252526?style=for-the-badge&logo=electron&logoColor=white)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-a1a1aa?style=for-the-badge)
 
 <br>
 
-[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-My%20Sticky%20Notes%20Setup%200.1.0.exe-F5C451?style=for-the-badge&labelColor=252526)](https://github.com/saulolo/my-sticky-notes-frontend/releases/latest)
+[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-My%20Sticky%20Notes%20Setup%201.0.0.exe-F5C451?style=for-the-badge&labelColor=252526)](https://github.com/saulolo/my-sticky-notes-frontend/releases/latest)
 
 <br>
 
-<img src="docs/img/nota.png" alt="La nota libre con las tareas de hoy, subtareas y progreso" width="360">
+<img src="docs/img/nota.png" alt="La nota libre con las tareas de hoy, subtareas, contador de subtareas y anillo de progreso" width="360">
 
 <sub>Capturas con datos de ejemplo.</sub>
 
@@ -35,6 +35,7 @@ Cada día empieza limpio, con un clic traes las tareas de ayer y todo se guarda 
 
 - [✨ Qué hace en 30 segundos](#-qué-hace-en-30-segundos)
 - [📋 Requisitos](#-requisitos)
+- [🆕 Novedades en 1.0.0](#-novedades-en-100)
 - [🚀 Instalación](#-instalación)
 - [🧭 Recorrido por la nota](#-recorrido-por-la-nota)
 - [📅 Cómo cambian los días](#-cómo-cambian-los-días)
@@ -74,16 +75,40 @@ Cada día empieza limpio, con un clic traes las tareas de ayer y todo se guarda 
 | **Sistema** | Windows 10 u 11 de 64 bits (x64). En Windows 11 ARM funciona por emulación x64 (sin probar). El instalador no arranca en Windows anterior a 10. |
 | **Descarga** | ~120 MB (el instalador) |
 | **Disco** | ~400 MB (la app instalada) |
-| **Memoria** | ~100 MB con la app abierta |
+| **Memoria** | ~110 MB con la app abierta |
 | **Permisos** | Ninguno para "Solo para mí"; administrador para "Para todos los usuarios" |
 | **Internet** | No hace falta (solo para descargar el instalador) |
 | **Pantalla** | Alto útil mínimo de 300 px para la nota. Con varios monitores, la nota fijada se ancla al de más a la derecha |
 
 ---
 
+## 🆕 Novedades en 1.0.0
+
+Primera versión estable. Respecto a la 0.1.0:
+
+- **[Traer tareas de ayer](#-cómo-cambian-los-días):** cada día empieza limpio y un botón copia, sin marcar, la lista del último día con tareas.
+- **[Orden manual](#2-tareas-y-subtareas):** arrastra las tareas para ponerlas donde quieras; la hora ya no decide el orden.
+- **[Subtareas](#2-tareas-y-subtareas):** contador `hechas/total`, clic en la tarea para plegarlas y botón **Marcar todas** del día; ancho de la nota ajustable.
+- **[Arrastrar subtareas](#2-tareas-y-subtareas):** reordénalas o pásalas a otra tarea del mismo día.
+- **[Aviso por hora](#aviso-por-hora):** suena y muestra una notificación de Windows cuando llega la hora de una tarea pendiente.
+- **[Plantillas](#5-plantillas):** grupos de tareas con nombre que copias a Hoy con un clic, y botón **Borrar todas** del día.
+- **[Notas del día](#4-notas-del-día):** un bloc de notas por día con negrita, cursiva, subrayado, tachado y viñetas.
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/img/plantillas.png" alt="Pestaña Plantillas con tres grupos de tareas, uno plegado" width="220"><br><sub><b>Plantillas</b></sub></td>
+<td align="center" width="33%"><img src="docs/img/notas-del-dia.png" alt="Bloc de notas de Mañana con negrita, cursiva, subrayado, viñetas y tachado" width="220"><br><sub><b>Notas del día</b></sub></td>
+<td align="center" width="33%"><img src="docs/img/traer-ayer.png" alt="Hoy vacío con el botón Traer tareas de ayer" width="220"><br><sub><b>Traer tareas de ayer</b></sub></td>
+</tr>
+</table>
+
+Al actualizar desde la 0.1.0 tus tareas se conservan; cada día se ordena por hora una sola vez y desde ahí mandas tú.
+
+---
+
 ## 🚀 Instalación
 
-<p align="center"><img src="docs/img/instalador.png" alt="Bienvenida del asistente de instalación" width="503"></p>
+<p align="center"><img src="docs/img/instalador.png" alt="Bienvenida del asistente de instalación de la versión 1.0.0" width="500"></p>
 
 **1. Descarga** → `My Sticky Notes Setup <versión>.exe` desde [Releases](https://github.com/saulolo/my-sticky-notes-frontend/releases).
 
@@ -138,6 +163,8 @@ Junto al anillo están **+** (Nueva tarea) y **Notas del día** (ver [Notas del 
 
 #### Aviso por hora
 
+<p align="center"><img src="docs/img/aviso.png" alt="Notificación de Windows de My Sticky Notes: Es hora: 21:00, con dos tareas" width="363"></p>
+
 A la derecha del renglón hay una campana con un **interruptor**. Siempre está visible con la nota expandida, en todas las pestañas, y empieza **apagado**; su estado se recuerda.
 
 - **Cuándo avisa:** a cada hora en punto (`14:00`, `15:00`…), si **hoy** hay al menos una tarea **sin hacer** con esa hora. Varias tareas a la misma hora dan un solo aviso. Las subtareas no cuentan, y da igual qué pestaña tengas abierta.
@@ -151,6 +178,8 @@ A la derecha del renglón hay una campana con un **interruptor**. Siempre está 
 
 ### 4. Notas del día
 
+<p align="center"><img src="docs/img/notas-del-dia.png" alt="Bloc de notas de Mañana debajo de sus tareas, con negrita, cursiva, subrayado, viñetas y tachado" width="300"></p>
+
 Cada día (Hoy, Ayer, Mañana y los del historial) tiene un **bloc de notas** propio para texto libre: ideas, datos o recordatorios que no son tareas.
 
 - **Abrirlo:** con el botón **Notas del día** (icono de cuaderno, junto al **+**). Aparece en un panel debajo de la última tarea, con el cursor listo. Un día que ya tiene nota lo muestra siempre.
@@ -162,6 +191,8 @@ Cada día (Hoy, Ayer, Mañana y los del historial) tiene un **bloc de notas** pr
 - Las notas no cuentan en el progreso ni dan aviso por hora. Plantillas no tiene bloc.
 
 ### 5. Plantillas
+
+<p align="center"><img src="docs/img/plantillas.png" alt="Pestaña Plantillas con los grupos Lunes de oficina, Cierre de mes (plegado) y Rutina de mañana" width="300"></p>
 
 La pestaña **Plantillas** (el icono a la izquierda de la fila de días) guarda listas que repites, por ejemplo una por empresa o por tipo de día.
 
@@ -216,6 +247,8 @@ flowchart LR
     class B,C keep
     class D clean
 ```
+
+<p align="center"><img src="docs/img/traer-ayer.png" alt="Hoy sin tareas con el botón Traer tareas de ayer" width="300"></p>
 
 El botón **Traer tareas de ayer** aparece dentro de la lista vacía de Hoy, solo en esa pestaña, y se usa una vez al día (si borras todo después, no vuelve hasta el día siguiente). Las copias conservan hora, texto y orden, quedan desmarcadas y Ayer no cambia. Si ese día tiene nota y Hoy no, la nota también se copia. Un día pasado que solo tiene nota se conserva y aparece en el historial, pero no hace aparecer el botón.
 
@@ -366,7 +399,7 @@ src/
   preload/     puente seguro: expone window.stickyApi
   renderer/    UI en TypeScript vanilla (ui/, styles/, infrastructure/)
 tests/         domain, application, main (lógica de ventana, carpetas y autoarranque sin Electron)
-specs/         especificaciones (01 nota de escritorio … 08 orden manual de tareas … 10 orden manual de subtareas … 11 aviso sonoro por hora … 13 bloc de notas por día)
+specs/         especificaciones (01 nota de escritorio … 08 orden manual de tareas … 10 orden manual de subtareas … 11 aviso sonoro por hora … 13 bloc de notas por día … 14 instalador 1.0.0)
 build/         recursos del instalador: icono, logo del autor, cabecera, installer.nsh
 scripts/       make-installer-art.mjs (npm run art)
 docs/          mockup de referencia (references/) e imágenes del README (img/)
@@ -428,7 +461,7 @@ Desarrollador de software con sólida experiencia en el ecosistema Java y en sol
 
 My Sticky Notes nace de una necesidad simple: tener las tareas del día **siempre a la vista**, sin abrir una app pesada, sin cuentas y sin depender de internet.
 
-Quería una nota que se sintiera nativa en el escritorio, que no dejara tareas olvidadas en días pasados y que se pudiera compartir con cualquier persona como un programa profesional, con su instalador.
+Quería una nota que se sintiera nativa en el escritorio, que con un clic me trajera las tareas de ayer y que se pudiera compartir con cualquier persona como un programa profesional, con su instalador.
 
 Este proyecto es también un espacio continuo de aprendizaje y aplicación práctica de la ingeniería de software: specs, capas bien separadas, pruebas y empaquetado, demostrando que una herramienta pequeña y bien diseñada tiene un impacto real en el día a día.
 
@@ -458,11 +491,11 @@ Agradezco sinceramente el tiempo dedicado a revisar este proyecto. Valoro cualqu
 |:---|:---|
 | **Título** | My Sticky Notes |
 | **Autor** | Saul Echeverri |
-| **Versión** | 0.1.0 |
+| **Versión** | 1.0.0 |
 | **Licencia** | MIT (ver [`LICENSE`](LICENSE)) |
 | **Fecha de creación** | 12 de noviembre de 2026 |
-| **Última actualización** | 16 de noviembre de 2026 |
-| **Notas adicionales** | App de escritorio para Windows (Electron + TypeScript, sin framework de UI) con una lista de tareas por día, botón para traer las tareas de ayer, aviso sonoro por hora, anclaje al borde de la pantalla y guardado local. |
+| **Última actualización** | 4 de diciembre de 2026 |
+| **Notas adicionales** | App de escritorio para Windows (Electron + TypeScript, sin framework de UI) con una lista de tareas por día, botón para traer las tareas de ayer, orden manual, plantillas, bloc de notas por día, aviso sonoro por hora, anclaje al borde de la pantalla y guardado local. |
 
 ---
 

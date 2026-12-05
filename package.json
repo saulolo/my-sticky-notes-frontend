@@ -1,6 +1,6 @@
 {
   "name": "my-sticky-notes",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Nota adhesiva de escritorio con tareas y autoguardado",
   "private": true,
   "author": "Saul Echeverri",
