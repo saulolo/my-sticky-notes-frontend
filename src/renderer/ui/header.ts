@@ -26,7 +26,7 @@ export interface HeaderView {
   /**
    * Días de las pestañas "Ayer", "Hoy" y "Mañana" y el día activo (se marca con `--accent`).
    * Si el activo no es ninguno de los tres, se marca el botón de historial. `null` = la pestaña
-   * activa es Plantillas (SPEC 12); entonces el "+" se llama "Nuevo grupo".
+   * activa es Plantillas (SPEC 12); entonces se ve el "+" "Nuevo grupo" (en los días no hay "+" en esta fila).
    */
   setDays(yesterday: DayKey, today: DayKey, tomorrow: DayKey, active: DayKey | null): void
 }
@@ -44,8 +44,11 @@ export interface HeaderHandlers {
   beforeOpenSettings(): Promise<void>
   /** Ítem "Acerca de My Sticky Notes" del menú del engranaje (el menú ya se cerró). */
   onOpenAbout(): void
-  /** "+": muestra la fila para añadir una tarea. */
-  onNewTask(): void
+  /**
+   * "+" "Nuevo grupo" de la fila de días: solo en Plantillas (SPEC 12). En los días, "+" (Nueva
+   * tarea) y "Notas del día" viven junto al anillo de progreso (SPEC 13).
+   */
+  onNewGroup(): void
   onToggleAlwaysOnTop(): void
   onTogglePin(): void
   onToggleCollapse(): void
@@ -74,13 +77,14 @@ export function createHeader(handlers: HeaderHandlers): HeaderView {
     </header>`)
   const dayRow = el(`
     <div class="day-row">
-      <button class="ib new-task" type="button" aria-label="Nueva tarea" title="Nueva tarea">${icons.plus(16)}</button>
+      <div class="day-row-start">
+        <button class="ib templates-tab" type="button" aria-pressed="false" aria-label="Plantillas" title="Plantillas">${icons.template(15)}</button>
+        <button class="ib new-group" type="button" aria-label="Nuevo grupo" title="Nuevo grupo" hidden>${icons.plus(16)}</button>
+      </div>
       <div class="day-tabs" role="group" aria-label="Día">
         <button class="day-tab" type="button" aria-pressed="false">Ayer</button>
         <button class="day-tab" type="button" aria-pressed="true">Hoy</button>
         <button class="day-tab" type="button" aria-pressed="false">Mañana</button>
-        <div class="divider"></div>
-        <button class="day-tab templates-tab" type="button" aria-pressed="false" aria-label="Plantillas" title="Plantillas">${icons.template(14)}<span class="tab-label">Plantillas</span></button>
       </div>
       <div class="history-wrap">
         <button class="ib history" type="button" aria-label="Días anteriores" title="Días anteriores" aria-haspopup="menu" aria-expanded="false">${icons.history(15)}</button>
@@ -96,14 +100,14 @@ export function createHeader(handlers: HeaderHandlers): HeaderView {
   const historyButton = dayRow.querySelector<HTMLButtonElement>('.history')!
   const menu = dayRow.querySelector<HTMLElement>('.history-menu')!
 
-  const newTaskButton = dayRow.querySelector<HTMLButtonElement>('.new-task')!
+  const newGroupButton = dayRow.querySelector<HTMLButtonElement>('.new-group')!
   const templatesTab = dayRow.querySelector<HTMLButtonElement>('.templates-tab')!
 
   /** Día activo; '' con la pestaña Plantillas activa. */
   let activeDay = ''
 
   // Cada pestaña de día guarda su día en `data-day` (lo fija `setDays`).
-  const tabs = [...dayRow.querySelectorAll<HTMLButtonElement>('.day-tab:not(.templates-tab)')]
+  const tabs = [...dayRow.querySelectorAll<HTMLButtonElement>('.day-tab')]
   for (const tab of tabs) {
     tab.addEventListener('click', () => {
       if (tab.dataset.day) handlers.onSelectDay(tab.dataset.day)
@@ -184,9 +188,9 @@ export function createHeader(handlers: HeaderHandlers): HeaderView {
     if (event.key === 'Escape') closeMenu(true)
   })
 
-  newTaskButton.addEventListener('click', () => {
+  newGroupButton.addEventListener('click', () => {
     closeMenu(false)
-    handlers.onNewTask()
+    handlers.onNewGroup()
   })
   // ---------- Menú del engranaje ----------
   const aboutItem = settingsMenu.querySelector<HTMLButtonElement>('.about-item')!
@@ -280,13 +284,11 @@ export function createHeader(handlers: HeaderHandlers): HeaderView {
         tab.classList.toggle('is-active', isActive)
         tab.setAttribute('aria-pressed', String(isActive))
       }
-      templatesTab.classList.toggle('is-active', active === null)
+      templatesTab.classList.toggle('is-on', active === null)
       templatesTab.setAttribute('aria-pressed', String(active === null))
       historyButton.classList.toggle('is-on', active !== null && !days.includes(active))
-      // En Plantillas el "+" crea un grupo.
-      const label = active === null ? 'Nuevo grupo' : 'Nueva tarea'
-      newTaskButton.title = label
-      newTaskButton.setAttribute('aria-label', label)
+      // Solo Plantillas tiene "+" en la fila de días (SPEC 13): en los días las pestañas quedan centradas.
+      newGroupButton.hidden = active !== null
     }
   }
 }

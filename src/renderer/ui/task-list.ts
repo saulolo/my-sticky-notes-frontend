@@ -8,6 +8,12 @@ export interface TaskListView {
   render(tasks: Task[]): void
   /** Muestra la fila de nueva tarea (oculta por defecto) con el foco puesto. */
   openAddRow(): void
+  /**
+   * Hueco fijo al final de la lista, después de las filas y de la fila de nueva tarea ("Traer
+   * tareas de ayer", bloc de notas del día, SPEC 13). Fuera de la reconciliación de filas y del
+   * arrastre: las tareas siempre quedan encima.
+   */
+  tail: HTMLElement
 }
 
 export interface TaskListOptions {
@@ -146,7 +152,8 @@ export function createTaskList(
   // Incrustada: sin scroll propio; el arrastre se limita a la lista y desplaza el contenedor.
   element.classList.toggle('is-embedded', options.scrollContainer !== undefined)
   const addRow = createAddRow({ onAdd: handlers.onAdd, currentHour: handlers.currentHour })
-  element.append(addRow.element)
+  const tail = el(`<div class="list-tail"></div>`)
+  element.append(addRow.element, tail)
 
   let lastTasks: Task[] = []
   /** Tarea cuyas subtareas se acaban de alternar: su botón anima el giro en el próximo render. */
@@ -792,6 +799,7 @@ export function createTaskList(
   return {
     element,
     render,
-    openAddRow: addRow.open
+    openAddRow: addRow.open,
+    tail
   }
 }

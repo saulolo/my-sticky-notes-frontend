@@ -55,6 +55,13 @@ export const icons = {
       2,
       '<rect width="18" height="7" x="3" y="3" rx="1"></rect><rect width="9" height="7" x="3" y="14" rx="1"></rect><rect width="5" height="7" x="16" y="14" rx="1"></rect>'
     ),
+  // Lucide `notebook-pen` (botón "Notas del día", SPEC 13).
+  notes: (size = 15): string =>
+    svg(
+      size,
+      2,
+      '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path>'
+    ),
   // Lucide `pencil` (renombrar grupo, SPEC 12).
   pencil: (size = 14): string =>
     svg(

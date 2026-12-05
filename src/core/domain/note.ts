@@ -46,6 +46,12 @@ export interface Note {
   lastCarryOver?: DayKey
   /** Grupos de plantillas en el orden del usuario (SPEC 12). Ausente = ninguno. */
   templates?: TemplateGroup[]
+  /**
+   * HTML saneado del bloc de notas de cada día (SPEC 13). Ausente o sin clave = sin nota. Nunca
+   * cadena vacía. Puede haber clave sin entrada en `days` (día solo con nota). El dominio no sanea
+   * HTML: guarda la cadena tal como llega (el saneado vive en el renderer).
+   */
+  dayNotes?: Record<DayKey, string>
 }
 
 /** Hora válida de una tarea: entero de 0 a 23. */

@@ -193,11 +193,35 @@ export function setAllDone(note: Note, day: DayKey, done: boolean): Note {
 
 /**
  * Borra todas las tareas del día (hechas o no, con sus subtareas) y deja la lista vacía
- * (SPEC 12). Mismo objeto si el día no tiene tareas.
+ * (SPEC 12), y también la nota del día (SPEC 13). Mismo objeto si el día no tiene tareas ni nota.
  */
 export function deleteAllTasks(note: Note, day: DayKey): Note {
-  if (tasksOf(note, day).length === 0) return note
-  return withDay(note, day, [])
+  const withoutTasks = tasksOf(note, day).length === 0 ? note : withDay(note, day, [])
+  return setDayNote(withoutTasks, day, '')
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bloc de notas por día (SPEC 13)
+// ---------------------------------------------------------------------------------------------
+
+/** Nota del día `day` (HTML tal como se guardó) o `''` si no tiene. */
+export function dayNote(note: Note, day: DayKey): string {
+  return note.dayNotes?.[day] ?? ''
+}
+
+/**
+ * Fija la nota del día. `''` borra la clave (y `dayNotes` entero si queda vacío). El dominio no
+ * sanea HTML: guarda la cadena tal cual. Mismo objeto si no cambia nada.
+ */
+export function setDayNote(note: Note, day: DayKey, html: string): Note {
+  if (dayNote(note, day) === html) return note
+  const dayNotes = { ...note.dayNotes }
+  if (html === '') delete dayNotes[day]
+  else dayNotes[day] = html
+  if (Object.keys(dayNotes).length > 0) return { ...note, dayNotes }
+  const rest = { ...note }
+  delete rest.dayNotes
+  return rest
 }
 
 /** Solo subtareas de días: las plantillas no se marcan (SPEC 12). */
@@ -337,7 +361,8 @@ export function deleteSubtask(note: Note, taskId: string, subtaskId: string): No
 /**
  * Rotación de día: solo poda, no mueve tareas. Cada día pasado conserva todas sus tareas
  * (hechas o no) con sus subtareas tal cual. Se borran los días anteriores a
- * hoy − `HISTORY_DAYS` y los días pasados sin tareas. Hoy y los días futuros no se tocan.
+ * hoy − `HISTORY_DAYS` (con sus tareas y su nota, SPEC 13) y los días pasados sin tareas y sin
+ * nota (un día pasado sin tareas pero con nota se queda). Hoy y los días futuros no se tocan.
  * Si no cambia nada devuelve el mismo `Note`. Es idempotente.
  */
 export function rollOver(note: Note, today: DayKey): Note {
@@ -347,14 +372,19 @@ export function rollOver(note: Note, today: DayKey): Note {
 
   for (const day of Object.keys(note.days)) {
     const tasks = note.days[day]
-    if (day < today && (tasks.length === 0 || day < oldest)) {
+    const empty = tasks.length === 0 && !note.dayNotes?.[day]
+    if (day < today && (empty || day < oldest)) {
       changed = true
       continue
     }
     days[day] = tasks
   }
 
-  return changed ? { ...note, days } : note
+  let next: Note = changed ? { ...note, days } : note
+  for (const day of Object.keys(note.dayNotes ?? {})) {
+    if (day < oldest) next = setDayNote(next, day, '')
+  }
+  return next
 }
 
 /** Día más reciente anterior a `today` con al menos una tarea, o `null` si no hay. */
@@ -382,7 +412,8 @@ export function canCarryOver(note: Note, today: DayKey): boolean {
 
 /**
  * Copia (no mueve) las tareas del día de origen al final de la lista de `today`, todas con
- * `done: false` y con ids nuevos (tareas y subtareas); fija `lastCarryOver = today`.
+ * `done: false` y con ids nuevos (tareas y subtareas); fija `lastCarryOver = today`. Si el
+ * origen tiene nota y Hoy no, también copia la nota (SPEC 13).
  * Si `canCarryOver` es falso devuelve el mismo `Note`.
  */
 export function carryOver(note: Note, today: DayKey, newId: () => string): Note {
@@ -394,7 +425,13 @@ export function carryOver(note: Note, today: DayKey, newId: () => string): Note 
     done: false,
     subtasks: task.subtasks.map((sub) => ({ ...sub, id: newId(), done: false }))
   }))
-  return { ...withDay(note, today, [...tasksOf(note, today), ...copies]), lastCarryOver: today }
+  const withTasks: Note = {
+    ...withDay(note, today, [...tasksOf(note, today), ...copies]),
+    lastCarryOver: today
+  }
+  return dayNote(note, today) === ''
+    ? setDayNote(withTasks, today, dayNote(note, source))
+    : withTasks
 }
 
 // ---------------------------------------------------------------------------------------------

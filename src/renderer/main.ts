@@ -9,11 +9,12 @@ import { shortDateLabel } from '../core/domain/date-label'
 import { addDays, dayDate, dayKey, dayLabel, pastDays, type DayKey } from '../core/domain/day'
 import { alertMessage, dueAlertTasks, msUntilNextHour } from '../core/domain/hour-alert'
 import type { Note } from '../core/domain/note'
-import { progress, tasksOf, templateGroups } from '../core/domain/note-operations'
+import { dayNote, progress, tasksOf, templateGroups } from '../core/domain/note-operations'
 import { IpcNoteRepository } from './infrastructure/ipc-note-repository'
 import { createAbout } from './ui/about'
 import { createCarryOver } from './ui/carry-over'
 import { createConfirm } from './ui/confirm'
+import { createDayNotes } from './ui/day-notes'
 import { el } from './ui/dom'
 import { createFooter } from './ui/footer'
 import { createHeader } from './ui/header'
@@ -109,8 +110,8 @@ const header = createHeader({
   // Colapsado, el menú del engranaje se recortaría: primero se expande.
   beforeOpenSettings: () => (collapsed ? setCollapsed(false) : Promise.resolve()),
   onOpenAbout: () => about.open(),
-  // Colapsada no hay "+": la fila de días se oculta. En Plantillas el "+" crea un grupo.
-  onNewTask: () => (view.kind === 'day' ? taskList.openAddRow() : templateList.openNewGroup()),
+  // Colapsada la fila de días se oculta. Solo en Plantillas hay "+" (crea un grupo).
+  onNewGroup: () => templateList.openNewGroup(),
   onToggleAlwaysOnTop: () => {
     alwaysOnTop = !alwaysOnTop
     header.setAlwaysOnTop(alwaysOnTop)
@@ -134,10 +135,14 @@ const header = createHeader({
   }
 })
 const about = createAbout({ onOpenLink: (key) => window.stickyApi.openLink(key) })
-const footer = createFooter()
+// Botones de formato (SPEC 13): solo actúan sobre el bloc de notas del día.
+const footer = createFooter({ onFormat: (format) => dayNotes.applyFormat(format) })
 // Confirmación de borrado dentro de la nota (grupo de plantillas y "Borrar todas").
 const confirmBox = createConfirm()
 const progressView = createProgress({
+  // "+" y "Notas del día" junto al anillo (SPEC 13); el bloque solo se ve en los días.
+  onNewTask: () => taskList.openAddRow(),
+  onOpenNotes: () => dayNotes.open(),
   onSetAllDone: (done) => {
     if (view.kind === 'day') store.setAllDone(view.day, done)
   },
@@ -147,13 +152,17 @@ const progressView = createProgress({
     // Vista previa: al encender suena el mp3 una vez (sin toast).
     if (on) playAlert()
   },
-  // "Borrar todas" (SPEC 12): todas las tareas del día activo, tras confirmar.
+  // "Borrar todas" (SPEC 12): todas las tareas del día activo y su nota (SPEC 13), tras confirmar.
   onDeleteAll: (opener) => {
     if (view.kind !== 'day') return
     const day = view.day
-    const count = tasksOf(store.getNote(), day).length
+    const current = store.getNote()
+    const count = tasksOf(current, day).length
     if (count === 0) return
-    confirmBox.ask(deleteAllText(count, day, today()), opener, () => store.deleteAllTasks(day))
+    const hasNote = dayNote(current, day) !== ''
+    confirmBox.ask(deleteAllText(count, day, today(), hasNote), opener, () =>
+      store.deleteAllTasks(day)
+    )
   }
 })
 /** Acciones por id de una lista de tareas: valen igual para un día que para un grupo. */
@@ -202,7 +211,13 @@ const templateList = createTemplateList({
 
 // "Traer tareas de ayer" (SPEC 07): vive dentro de la lista, tras la fila de nueva tarea.
 const carryOver = createCarryOver({ onCarryOver: () => store.carryOver() })
-taskList.element.append(carryOver.element)
+// Bloc de notas del día (SPEC 13): debajo de todo, también de "Traer tareas de ayer".
+const dayNotes = createDayNotes({
+  onChange: (day, html) => store.setDayNote(day, html),
+  onFocusChange: (focused) => footer.setFormatEnabled(focused),
+  onFormatState: (state) => footer.setFormatState(state)
+})
+taskList.tail.append(carryOver.element, dayNotes.element)
 
 const resizeHandles = createResizeHandles({
   isEnabled: () => !collapsed && !document.documentElement.classList.contains('is-docked'),
@@ -247,6 +262,7 @@ function render(current: Note): void {
 
   const tasks = tasksOf(current, day)
   taskList.render(tasks)
+  dayNotes.setContent(day, dayNote(current, day))
   const { done, total, percent } = progress(tasks)
   progressView.update(done, total, percent)
   // Solo en Hoy, con Hoy vacío, sin uso previo hoy y con un día de origen.

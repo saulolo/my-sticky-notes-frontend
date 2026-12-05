@@ -56,7 +56,8 @@ Cada día empieza limpio, con un clic traes las tareas de ayer y todo se guarda 
 | **Una lista por día** | Pestañas **Ayer**, **Hoy** y **Mañana**, más un historial con los 5 días anteriores. Todos se pueden editar. |
 | **Hoy empieza limpio** | Nada se mueve solo: cada día conserva sus tareas, hechas o no. Si Hoy está vacío, el botón **Traer tareas de ayer** copia (sin marcar) la lista del último día con tareas. Se usa una vez al día. |
 | **Orden manual** | Cada tarea lleva su hora (0–23) como etiqueta y tú decides el orden arrastrándolas. Una capa de subtareas, contraíble, que también reordenas o pasas a otra tarea. |
-| **Progreso de un vistazo** | Anillo, `N de M hechas` y barra, contando tareas y subtareas. Un botón **marca o desmarca todas** las del día y otro las **borra todas** (con confirmación). |
+| **Progreso de un vistazo** | Un anillo con `hechas/total` dentro (por ejemplo `3/7`) y una barra, contando tareas y subtareas. Un botón **marca o desmarca todas** las del día y otro las **borra todas** (con confirmación). |
+| **Notas del día** | Debajo de las tareas, cada día tiene su propio bloc de texto libre con **negrita**, *cursiva*, subrayado, tachado y viñetas desde los botones del pie. |
 | **Plantillas** | Una pestaña con grupos de tareas con nombre (por ejemplo, uno por empresa), apilados y plegables. Con **Copiar a Hoy** añades todas las tareas de un grupo al final de Hoy, sin marcar. Las plantillas nunca cambian solas. |
 | **Aviso por hora** | Un interruptor (campana) en el bloque de progreso: a cada hora en punto, si hoy tienes una tarea pendiente con esa hora, suena tu mp3 y aparece una notificación de Windows. Empieza apagado. |
 | **Fijar = anclar** | La nota se pega al borde derecho de la pantalla, a todo el alto, y se abre sola al iniciar Windows. |
@@ -116,11 +117,11 @@ La cabecera tiene dos filas. Arrastra la fila de arriba para mover la nota.
 | Fila | Izquierda | Centro | Derecha |
 |---|---|---|---|
 | **Arriba** | Configuración · fecha corta del día (`Lun, 16 nov`) | zona para arrastrar | Siempre encima · Fijar · Colapsar (︿/﹀) · Minimizar (—) · Cerrar |
-| **Abajo** | **+** Nueva tarea (en Plantillas, Nuevo grupo) | **Ayer · Hoy · Mañana · Plantillas** | Días anteriores |
+| **Abajo** | **Plantillas** (icono; en Plantillas, también **+** Nuevo grupo) | **Ayer · Hoy · Mañana** | Días anteriores |
 
 ### 2. Tareas y subtareas
 
-- **+** (Nueva tarea) muestra la fila "Añadir nueva tarea…" con la hora (vacía = la hora actual). **Enter** crea la tarea y deja el foco listo para la siguiente. Si haces **clic fuera** con texto escrito, la tarea también se crea (con la hora vacía o mal escrita usa la hora actual); **Esc** descarta lo escrito.
+- **+** (Nueva tarea, junto al anillo de progreso) muestra la fila "Añadir nueva tarea…" con la hora (vacía = la hora actual). **Enter** crea la tarea y deja el foco listo para la siguiente. Si haces **clic fuera** con texto escrito, la tarea también se crea (con la hora vacía o mal escrita usa la hora actual); **Esc** descarta lo escrito.
 - Cada tarea tiene casilla, hora, texto y botones para **añadir subtarea** y **eliminar**.
 - **Doble clic** en el texto o la hora para editarlos. Cambiar la hora no mueve la tarea.
 - **Arrastra** una tarea (clic sostenido en la fila, fuera de la casilla y los botones) para ponerla donde quieras. Las nuevas se añaden al final. Funciona en Ayer, Hoy, Mañana y el historial.
@@ -131,9 +132,9 @@ La cabecera tiene dos filas. Arrastra la fila de arriba para mover la nota.
 
 ### 3. Progreso
 
-Un anillo pequeño, el texto `N de M hechas` y una barra, todos con el mismo porcentaje. Cuentan tareas **y** subtareas del día activo.
+Un anillo con `hechas/total` dentro (por ejemplo `3/7`; en color de acento cuando está todo hecho) y una barra debajo, con el mismo porcentaje. Cuentan tareas **y** subtareas del día activo. Al pasar el ratón por el anillo verás "3 de 7 hechas".
 
-Junto al texto, el botón de doble check **marca todas** las tareas y subtareas del día; con todo hecho pasa a **desmarcar todas**. A su lado, la papelera **Borrar todas** elimina todas las tareas del día (hechas o no, con sus subtareas) tras confirmar dentro de la nota: "¿Borrar las 5 tareas de Hoy?". Funciona en cualquier día; los demás días y las plantillas no cambian. Los dos botones se ocultan si el día no tiene tareas.
+Junto al anillo están **+** (Nueva tarea) y **Notas del día** (ver [Notas del día](#4-notas-del-día)). A la derecha, el botón de doble check **marca todas** las tareas y subtareas del día; con todo hecho pasa a **desmarcar todas**. A su lado, la papelera **Borrar todas** elimina todas las tareas del día (hechas o no, con sus subtareas) **y su nota**, tras confirmar dentro de la nota: "¿Borrar las 5 tareas de Hoy?" o, si el día tiene nota, "¿Borrar las 5 tareas y la nota de Hoy?". Funciona en cualquier día; los demás días y las plantillas no cambian. Los dos botones se ocultan si el día no tiene tareas.
 
 #### Aviso por hora
 
@@ -148,19 +149,31 @@ A la derecha del renglón hay una campana con un **interruptor**. Siempre está 
 > [!NOTE]
 > El sonido es un archivo propio: `src/renderer/assets/sounds/task-alert.mp3` (para cambiarlo, reemplázalo y vuelve a compilar). Sin ese archivo la app funciona igual, pero solo aparece la notificación. Si Windows tiene activado el **Asistente de concentración** o las notificaciones desactivadas, la notificación puede no verse; el sonido suena igual.
 
-### 4. Plantillas
+### 4. Notas del día
 
-La pestaña **Plantillas** (después de Mañana; solo con icono en la nota anclada o estrecha) guarda listas que repites, por ejemplo una por empresa o por tipo de día.
+Cada día (Hoy, Ayer, Mañana y los del historial) tiene un **bloc de notas** propio para texto libre: ideas, datos o recordatorios que no son tareas.
+
+- **Abrirlo:** con el botón **Notas del día** (icono de cuaderno, junto al **+**). Aparece en un panel debajo de la última tarea, con el cursor listo. Un día que ya tiene nota lo muestra siempre.
+- **Escribir:** **Enter** crea una línea nueva y el bloc crece con el texto (hace scroll junto con las tareas). Se guarda solo. Al pegar entra **solo el texto**, sin el formato de la web o de Word.
+- **Formato:** con el cursor en el bloc se activan los botones del pie **Negrita**, **Cursiva**, **Subrayado**, **Tachado** y **Lista con viñetas**; cada uno se ilumina si el texto donde está el cursor ya tiene ese formato. Atajos: **Ctrl+B**, **Ctrl+I**, **Ctrl+U** y **Ctrl+Shift+X** (tachado). Fuera del bloc los botones están apagados; "Adjuntar imagen" todavía no hace nada.
+- **Cerrarlo:** **Esc** o un clic fuera con el bloc vacío lo esconde; con texto se queda a la vista.
+- **Eliminar la nota:** papelera arriba a la derecha del panel (al pasar el ratón). La borra al momento.
+- **Traer tareas de ayer** también copia la nota de ese día si Hoy no tiene nota. **Borrar todas** borra también la nota del día.
+- Las notas no cuentan en el progreso ni dan aviso por hora. Plantillas no tiene bloc.
+
+### 5. Plantillas
+
+La pestaña **Plantillas** (el icono a la izquierda de la fila de días) guarda listas que repites, por ejemplo una por empresa o por tipo de día.
 
 - **Grupos apilados:** todos se ven a la vez, uno debajo del otro. Cada cabecera muestra el nombre, el número de tareas y el botón **Copiar a Hoy** (icono de copiar). Un **clic** en la cabecera pliega o despliega el grupo, y se recuerda.
-- **Crear un grupo:** con el **+** de la fila de días (en Plantillas se llama "Nuevo grupo") o con **Crear grupo** si aún no hay ninguno. Escribe el nombre (hasta 40 caracteres) y pulsa **Enter**.
+- **Crear un grupo:** con el **+** "Nuevo grupo" que aparece junto al icono de Plantillas o con **Crear grupo** si aún no hay ninguno. Escribe el nombre (hasta 40 caracteres) y pulsa **Enter**.
 - **Al pasar el ratón** por la cabecera aparecen **+** (añadir tarea al grupo), lápiz (**renombrar**) y papelera (**borrar**, con confirmación dentro de la nota).
 - **Ordenar grupos:** mantén presionada la cabecera y arrástrala (**Esc** cancela).
 - **Tareas del grupo:** las mismas filas que en un día, **sin casilla** (las plantillas no se marcan): hora, texto, subtareas, editar, borrar y arrastrar para ordenar, siempre dentro de su grupo.
 - **Copiar a Hoy:** añade todas las tareas del grupo, en su orden y con sus subtareas, al **final de Hoy**, sin marcar y con la misma hora y texto, y cambia a la pestaña Hoy. Puedes copiar el mismo grupo (u otro) las veces que quieras. Está desactivado si el grupo no tiene tareas.
 - **Nada pasa solo:** las plantillas no se mueven a ningún día, no cuentan en el progreso ni dan aviso por hora. Marcar, editar o borrar una copia en Hoy no cambia la plantilla.
 
-### 5. Fijar, colapsar y minimizar
+### 6. Fijar, colapsar y minimizar
 
 <table>
 <tr>
@@ -178,7 +191,7 @@ La pestaña **Plantillas** (después de Mañana; solo con icono en la nota ancla
 
 La nota libre mide **360 px** por defecto y puedes cambiar su **ancho** (mínimo 308 px) y su **alto** arrastrando los bordes; anclada mide **308 px** fijos. Se recuerdan posición, alto, ancho, fijada, colapsada, "Siempre encima" y el aviso por hora; si la posición queda fuera de pantalla, se centra.
 
-### 6. Acerca de
+### 7. Acerca de
 
 <p align="center"><img src="docs/img/acerca-de.png" alt="Panel Acerca de con versión, descripción y créditos" width="300"></p>
 
@@ -192,9 +205,9 @@ En **Configuración → Acerca de My Sticky Notes** ves la versión, qué hace l
 flowchart LR
     A["00:00<br/>(o al abrir la app)"] --> B["Cada día pasado conserva<br/>sus tareas, hechas o no"]
     A --> C["Hoy empieza limpio"]
-    B --> D["Se borran los días<br/>anteriores a hoy − 5<br/>y los días pasados vacíos"]
+    B --> D["Se borran los días<br/>anteriores a hoy − 5<br/>y los días pasados vacíos<br/>(sin tareas ni nota)"]
     C --> E{"¿Hoy vacío?"}
-    E -- "Sí" --> F["Botón «Traer tareas de ayer»:<br/>copia sin marcar la lista<br/>del último día con tareas"]
+    E -- "Sí" --> F["Botón «Traer tareas de ayer»:<br/>copia sin marcar la lista<br/>del último día con tareas<br/>(y su nota si Hoy no tiene)"]
 
     classDef move fill:#3a3014,stroke:#F5C451,color:#f4f4f5
     classDef keep fill:#123a2c,stroke:#34c38f,color:#c8f2e1
@@ -204,7 +217,7 @@ flowchart LR
     class D clean
 ```
 
-El botón **Traer tareas de ayer** aparece dentro de la lista vacía de Hoy, solo en esa pestaña, y se usa una vez al día (si borras todo después, no vuelve hasta el día siguiente). Las copias conservan hora, texto y orden, quedan desmarcadas y Ayer no cambia.
+El botón **Traer tareas de ayer** aparece dentro de la lista vacía de Hoy, solo en esa pestaña, y se usa una vez al día (si borras todo después, no vuelve hasta el día siguiente). Las copias conservan hora, texto y orden, quedan desmarcadas y Ayer no cambia. Si ese día tiene nota y Hoy no, la nota también se copia. Un día pasado que solo tiene nota se conserva y aparece en el historial, pero no hace aparecer el botón.
 
 Al abrir, la pestaña activa siempre es **Hoy**. Con la app abierta a medianoche, la pestaña salta sola al nuevo día (si estabas en **Plantillas**, te quedas ahí). Las plantillas no cambian con el día.
 
@@ -214,10 +227,13 @@ Al abrir, la pestaña activa siempre es **Hoy**. Con la app abierta a medianoche
 
 | Acción | Cómo |
 |---|---|
-| Crear tarea | **+** (Nueva tarea) y luego **Enter** (el foco queda listo para la siguiente) |
+| Crear tarea | **+** (Nueva tarea, junto al anillo) y luego **Enter** (el foco queda listo para la siguiente) |
+| Abrir las notas del día | Botón **Notas del día** (junto al **+**) |
+| Formato en la nota | **Ctrl+B** negrita, **Ctrl+I** cursiva, **Ctrl+U** subrayado, **Ctrl+Shift+X** tachado, o los botones del pie |
+| Cerrar la nota vacía | **Esc** o clic fuera |
 | Crear la tarea a medio escribir | Clic fuera de la fila (con texto) |
 | Descartar la tarea a medio escribir | **Esc** |
-| Borrar todas las tareas del día | Papelera junto a "Marcar todas" y luego **Borrar** (**Esc** cancela) |
+| Borrar todas las tareas del día (y su nota) | Papelera junto a "Marcar todas" y luego **Borrar** (**Esc** cancela) |
 | Plegar o desplegar un grupo de plantillas | **Clic** en su cabecera |
 | Reordenar grupos de plantillas | **Mantén presionada** la cabecera del grupo y arrástrala (**Esc** cancela) |
 | Editar texto u hora | **Doble clic** |
@@ -241,7 +257,8 @@ Al abrir, la pestaña activa siempre es **Hoy**. Con la app abierta a medianoche
 | **Cuándo se guarda** | Solo, unos 300 ms después de cada cambio y al cerrar la app |
 | **Escritura segura** | Primero un archivo temporal y luego se renombra. Si el archivo se daña, se respalda como `note.corrupt-<fecha>.json` y la app arranca vacía |
 | **Orden** | Se guarda el orden en que dejas las tareas de cada día. Al actualizar desde una versión anterior, las notas existentes se ordenan por hora una sola vez y desde ahí mandas tú |
-| **Historial** | Se conservan hoy y los 5 días anteriores, con sus tareas hechas y pendientes tal como quedaron; los días más antiguos se borran |
+| **Historial** | Se conservan hoy y los 5 días anteriores, con sus tareas hechas y pendientes tal como quedaron y su nota; los días más antiguos se borran con su nota |
+| **Notas del día** | En el mismo archivo, una por día, con su formato (negrita, cursiva, subrayado, tachado y viñetas) |
 | **Plantillas** | Se guardan en el mismo archivo, con su orden y si están plegadas. No caducan: el cambio de día no las toca |
 | **Copia de seguridad** | Copia `note.json` con la app cerrada. Para restaurar, vuelve a ponerlo en su sitio |
 | **Al desinstalar** | Las notas se conservan salvo que marques "Borrar también mis notas"; si reinstalas, las recuperas |
@@ -304,9 +321,9 @@ Anclada o colapsada el alto es fijo. Desfíjala o expándela y arrastra el borde
 </details>
 
 <details>
-<summary><b>Los botones de formato del pie no hacen nada.</b></summary>
+<summary><b>Los botones de formato del pie están apagados.</b></summary>
 <br>
-Todavía no tienen función: llegarán en una versión futura.
+Solo funcionan con el cursor dentro de las <b>notas del día</b>: ábrelas con el botón <b>Notas del día</b> y haz clic en el texto. Las tareas no llevan formato. "Adjuntar imagen" todavía no tiene función.
 </details>
 
 ---
@@ -342,14 +359,14 @@ Capas con dependencia en un solo sentido: `core` no conoce Electron ni el DOM.
 ```
 src/
   core/        dominio + aplicación puros (sin electron ni DOM)
-    domain/      Note (días), Task, operaciones inmutables, rotación de día, orden manual (`moveTask`, `moveSubtask`, `moveSubtaskToTask`), aviso por hora (`hour-alert`), validación y migración, días y etiquetas de fecha
+    domain/      Note (días, notas por día), Task, operaciones inmutables, rotación de día, orden manual (`moveTask`, `moveSubtask`, `moveSubtaskToTask`), aviso por hora (`hour-alert`), validación y migración, días y etiquetas de fecha
     application/ NoteStore (estado, autoguardado, rotación), puertos (Clock, NoteRepository)
   main/        proceso principal: ventana (alto, anclaje), carpeta de datos, instancia única,
                inicio automático, enlaces externos permitidos, IPC, JsonNoteRepository
   preload/     puente seguro: expone window.stickyApi
   renderer/    UI en TypeScript vanilla (ui/, styles/, infrastructure/)
 tests/         domain, application, main (lógica de ventana, carpetas y autoarranque sin Electron)
-specs/         especificaciones (01 nota de escritorio … 08 orden manual de tareas … 10 orden manual de subtareas … 11 aviso sonoro por hora)
+specs/         especificaciones (01 nota de escritorio … 08 orden manual de tareas … 10 orden manual de subtareas … 11 aviso sonoro por hora … 13 bloc de notas por día)
 build/         recursos del instalador: icono, logo del autor, cabecera, installer.nsh
 scripts/       make-installer-art.mjs (npm run art)
 docs/          mockup de referencia (references/) e imágenes del README (img/)
