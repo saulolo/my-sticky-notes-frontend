@@ -205,6 +205,59 @@ describe('validateStoredData v3', () => {
     })
   })
 
+  describe('dayNotes (SPEC 13)', () => {
+    it('ausente es válido y no aparece en la nota', () => {
+      expect(validateStoredData(valid(), TODAY)?.note).not.toHaveProperty('dayNotes')
+    })
+
+    it('acepta notas válidas (también día solo con nota y objeto vacío) y las devuelve', () => {
+      const data = valid()
+      const dayNotes = {
+        '2026-11-14': 'Llamar a <b>Ana</b><div>Pedir factura</div>',
+        '2026-11-10': 'Solo nota'
+      }
+      data.note = { days: { '2026-11-14': [task()] }, dayNotes }
+      expect(validateStoredData(data, TODAY)?.note).toEqual({
+        days: { '2026-11-14': [task()] },
+        dayNotes
+      })
+      data.note = { days: {}, dayNotes: {} }
+      expect(validateStoredData(data, TODAY)?.note).toEqual({ days: {}, dayNotes: {} })
+    })
+
+    it('v2: conserva dayNotes', () => {
+      const data = valid()
+      data.version = 2
+      data.note = { days: {}, dayNotes: { '2026-11-14': 'Hola' } }
+      expect(validateStoredData(data, TODAY)?.note.dayNotes).toEqual({ '2026-11-14': 'Hola' })
+    })
+
+    it.each([
+      ['null', null],
+      ['un array', ['Hola']],
+      ['un string', 'Hola'],
+      ['una clave mal formada', { '2026-1-4': 'Hola' }],
+      ['una clave que no es día', { hoy: 'Hola' }],
+      ['un valor vacío', { '2026-11-14': '' }],
+      ['un valor null', { '2026-11-14': null }],
+      ['un valor numérico', { '2026-11-14': 3 }]
+    ])('rechaza dayNotes con %s', (_name, value) => {
+      const data = valid()
+      data.note = { days: {}, dayNotes: value }
+      expect(validateStoredData(data, TODAY)).toBeNull()
+    })
+
+    it('v1 migra sin dayNotes', () => {
+      expect(validateStoredData(validV1(), TODAY)?.note).not.toHaveProperty('dayNotes')
+    })
+
+    it('v2 sin dayNotes migra sin dayNotes', () => {
+      const data = valid()
+      data.version = 2
+      expect(validateStoredData(data, TODAY)?.note).not.toHaveProperty('dayNotes')
+    })
+  })
+
   it('acepta nota sin días, días vacíos y posición numérica', () => {
     const data = valid()
     data.note = { days: {} }

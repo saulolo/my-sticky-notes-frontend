@@ -35,10 +35,14 @@ export function dayLabel(key: DayKey, today: DayKey): string {
   return dateLabel(dayDate(key))
 }
 
-/** Días anteriores a hoy con al menos una tarea, del más reciente al más viejo. */
+/**
+ * Días anteriores a hoy con al menos una tarea o con nota (SPEC 13), del más reciente al más
+ * viejo.
+ */
 export function pastDays(note: Note, today: DayKey): DayKey[] {
-  return Object.keys(note.days)
-    .filter((key) => key < today && note.days[key].length > 0)
+  const keys = new Set([...Object.keys(note.days), ...Object.keys(note.dayNotes ?? {})])
+  return [...keys]
+    .filter((key) => key < today && ((note.days[key]?.length ?? 0) > 0 || !!note.dayNotes?.[key]))
     .sort()
     .reverse()
 }

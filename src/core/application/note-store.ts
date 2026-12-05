@@ -131,9 +131,14 @@ export class NoteStore {
     return this.change((n) => ops.setAllDone(n, day, done))
   }
 
-  /** Borra todas las tareas del día `day` (SPEC 12). */
+  /** Borra todas las tareas del día `day` (SPEC 12) y su nota (SPEC 13). */
   deleteAllTasks(day: DayKey): boolean {
     return this.change((n) => ops.deleteAllTasks(n, day))
+  }
+
+  /** Fija la nota del día `day` (SPEC 13); `''` la borra. */
+  setDayNote(day: DayKey, html: string): boolean {
+    return this.change((n) => ops.setDayNote(n, day, html))
   }
 
   toggleSubtasksCollapsed(taskId: string): boolean {

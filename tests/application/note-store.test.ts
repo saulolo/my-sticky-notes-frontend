@@ -55,6 +55,24 @@ describe('NoteStore', () => {
     expect(tasksOf(await repository.load(), D)).toEqual([])
   })
 
+  it('setDayNote guarda, vacía, devuelve false si no cambia y autoguarda (SPEC 13)', async () => {
+    const repository = new InMemoryNoteRepository()
+    const store = new NoteStore({
+      repository,
+      clock: { now: () => new Date(2026, 10, 12, 13) },
+      newId: () => 'x',
+      saveDebounceMs: 0
+    })
+    expect(store.setDayNote(D, 'Hola <b>Ana</b>')).toBe(true)
+    expect(store.setDayNote(D, 'Hola <b>Ana</b>')).toBe(false)
+    await store.flush()
+    expect((await repository.load()).dayNotes).toEqual({ [D]: 'Hola <b>Ana</b>' })
+    expect(store.setDayNote(D, '')).toBe(true)
+    expect(store.setDayNote(D, '')).toBe(false)
+    await store.flush()
+    expect(await repository.load()).not.toHaveProperty('dayNotes')
+  })
+
   it('arranca con la nota por defecto', () => {
     const { store } = setup()
     expect(store.getNote()).toEqual({ days: {} })
