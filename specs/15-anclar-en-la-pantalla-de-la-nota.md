@@ -1,6 +1,6 @@
 # SPEC 15 — Fijar ancla la nota en la pantalla donde está
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04, SPEC 05
 > **Fecha:** 2026-12-13
 > **Objetivo:** Al pulsar Fijar, la nota se ancla al borde derecho del área de trabajo de la pantalla de más a la izquierda del escritorio (en la configuración del usuario, el monitor 3), esté donde esté la ventana. _(Cambiado durante la implementación: la primera versión anclaba en la pantalla donde está la nota; ver Decisiones.)_

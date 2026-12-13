@@ -67,3 +67,35 @@ export function isEmptyNote(html: string): boolean {
   template.innerHTML = html
   return (template.content.textContent ?? '').trim() === ''
 }
+
+/** Etiquetas que empiezan y terminan un renglón (además de `<br>`, que lo termina). */
+const BLOCK = new Set(['div', 'li', 'ul'])
+
+/** Texto plano con `\n` donde el bloc pinta un salto de renglón. */
+function plainLines(node: Node): string {
+  let out = ''
+  for (const child of node.childNodes) {
+    if (child.nodeType === Node.TEXT_NODE) {
+      out += child.textContent ?? ''
+    } else if (child.nodeType === Node.ELEMENT_NODE) {
+      const tag = (child as Element).localName
+      if (tag === 'br') out += '\n'
+      else if (BLOCK.has(tag)) out += `\n${plainLines(child)}\n`
+      else out += plainLines(child)
+    }
+  }
+  return out
+}
+
+/**
+ * Primer renglón con texto de la nota, en texto plano y sin espacios en los extremos (resumen
+ * de la nota contraída, SPEC 16). Sin formato ni viñeta; `''` si no hay texto.
+ */
+export function firstNoteLine(html: string): string {
+  const template = document.createElement('template')
+  template.innerHTML = html
+  const lines = plainLines(template.content)
+    .replace(/\u00a0/g, ' ')
+    .split('\n')
+  return lines.map((line) => line.trim()).find((line) => line !== '') ?? ''
+}

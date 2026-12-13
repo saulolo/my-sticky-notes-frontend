@@ -58,7 +58,7 @@ Cada día empieza limpio, con un clic traes las tareas de ayer y todo se guarda 
 | **Hoy empieza limpio** | Nada se mueve solo: cada día conserva sus tareas, hechas o no. Si Hoy está vacío, el botón **Traer tareas de ayer** copia (sin marcar) la lista del último día con tareas. Se usa una vez al día. |
 | **Orden manual** | Cada tarea lleva su hora (0–23) como etiqueta y tú decides el orden arrastrándolas. Una capa de subtareas, contraíble, que también reordenas o pasas a otra tarea. |
 | **Progreso de un vistazo** | Un anillo con `hechas/total` dentro (por ejemplo `3/7`) y una barra, contando tareas y subtareas. Un botón **marca o desmarca todas** las del día y otro las **borra todas** (con confirmación). |
-| **Notas del día** | Debajo de las tareas, cada día tiene su propio bloc de texto libre con **negrita**, *cursiva*, subrayado, tachado y viñetas desde los botones del pie. |
+| **Notas del día** | Debajo de las tareas, cada día tiene su propio bloc de texto libre con **negrita**, *cursiva*, subrayado, tachado y viñetas desde los botones del pie. Se contrae a una línea y cada día recuerda cómo la dejaste. |
 | **Plantillas** | Una pestaña con grupos de tareas con nombre (por ejemplo, uno por empresa), apilados y plegables. Con **Copiar a Hoy** añades todas las tareas de un grupo al final de Hoy, sin marcar. Las plantillas nunca cambian solas. |
 | **Aviso por hora** | Un interruptor (campana) en el bloque de progreso: a cada hora en punto, si hoy tienes una tarea pendiente con esa hora, suena tu mp3 y aparece una notificación de Windows. Empieza apagado. |
 | **Fijar = anclar** | La nota se pega al borde derecho de la pantalla, a todo el alto, y se abre sola al iniciar Windows. |
@@ -183,9 +183,11 @@ A la derecha del renglón hay una campana con un **interruptor**. Siempre está 
 Cada día (Hoy, Ayer, Mañana y los del historial) tiene un **bloc de notas** propio para texto libre: ideas, datos o recordatorios que no son tareas.
 
 - **Abrirlo:** con el botón **Notas del día** (icono de cuaderno, junto al **+**). Aparece en un panel debajo de la última tarea, con el cursor listo. Un día que ya tiene nota lo muestra siempre.
-- **Escribir:** **Enter** crea una línea nueva y el bloc crece con el texto (hace scroll junto con las tareas). Se guarda solo. Al pegar entra **solo el texto**, sin el formato de la web o de Word.
+- **Escribir:** **Enter** crea una línea nueva y el bloc crece con el texto hasta **8 renglones**; a partir de ahí tiene su propia barra de desplazamiento y el renglón donde escribes queda siempre a la vista. Se guarda solo. Al pegar entra **solo el texto**, sin el formato de la web o de Word.
 - **Formato:** con el cursor en el bloc se activan los botones del pie **Negrita**, **Cursiva**, **Subrayado**, **Tachado** y **Lista con viñetas**; cada uno se ilumina si el texto donde está el cursor ya tiene ese formato. Atajos: **Ctrl+B**, **Ctrl+I**, **Ctrl+U** y **Ctrl+Shift+X** (tachado). Fuera del bloc los botones están apagados; "Adjuntar imagen" todavía no hace nada.
 - **Cerrarlo:** **Esc** o un clic fuera con el bloc vacío lo esconde; con texto se queda a la vista.
+- **Contraer y expandir:** con texto en la nota, un chevron arriba a la derecha (junto a la papelera) la deja en **una sola línea** con su primer renglón en texto plano, cortado con "…". Para volver a verla entera pulsa el chevron otra vez, haz clic en esa línea o usa **Notas del día** (estas dos dejan el cursor al final). Cada día recuerda si su nota está contraída, también al cerrar la app; una nota nueva, o la que llega con **Traer tareas de ayer**, empieza expandida.
+- **Aspecto:** expandida, la esquina inferior derecha del panel tiene un pequeño **doblez de hoja**.
 - **Eliminar la nota:** papelera arriba a la derecha del panel (al pasar el ratón). La borra al momento.
 - **Traer tareas de ayer** también copia la nota de ese día si Hoy no tiene nota. **Borrar todas** borra también la nota del día.
 - Las notas no cuentan en el progreso ni dan aviso por hora. Plantillas no tiene bloc.
@@ -291,7 +293,7 @@ Al abrir, la pestaña activa siempre es **Hoy**. Con la app abierta a medianoche
 | **Escritura segura** | Primero un archivo temporal y luego se renombra. Si el archivo se daña, se respalda como `note.corrupt-<fecha>.json` y la app arranca vacía |
 | **Orden** | Se guarda el orden en que dejas las tareas de cada día. Al actualizar desde una versión anterior, las notas existentes se ordenan por hora una sola vez y desde ahí mandas tú |
 | **Historial** | Se conservan hoy y los 5 días anteriores, con sus tareas hechas y pendientes tal como quedaron y su nota; los días más antiguos se borran con su nota |
-| **Notas del día** | En el mismo archivo, una por día, con su formato (negrita, cursiva, subrayado, tachado y viñetas) |
+| **Notas del día** | En el mismo archivo, una por día, con su formato (negrita, cursiva, subrayado, tachado y viñetas) y si está contraída |
 | **Plantillas** | Se guardan en el mismo archivo, con su orden y si están plegadas. No caducan: el cambio de día no las toca |
 | **Copia de seguridad** | Copia `note.json` con la app cerrada. Para restaurar, vuelve a ponerlo en su sitio |
 | **Al desinstalar** | Las notas se conservan salvo que marques "Borrar también mis notas"; si reinstalas, las recuperas |

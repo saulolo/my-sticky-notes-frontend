@@ -52,6 +52,11 @@ export interface Note {
    * HTML: guarda la cadena tal como llega (el saneado vive en el renderer).
    */
   dayNotes?: Record<DayKey, string>
+  /**
+   * Días cuya nota está contraída (SPEC 16). Ausente = ninguna. Nunca `[]`; solo días con nota en
+   * `dayNotes`, sin duplicados, en cualquier orden.
+   */
+  collapsedDayNotes?: DayKey[]
 }
 
 /** Hora válida de una tarea: entero de 0 a 23. */
