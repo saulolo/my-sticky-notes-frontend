@@ -27,7 +27,7 @@ Hoy la ventana tiene un tamaño fijo (nota de 360 × 538 px). El usuario quiere 
   - Colapsada no se puede redimensionar. Al expandir vuelve al alto guardado.
 - **Fijar = anclar:**
   - Fijar (botón pin existente) ancla la ventana. Deja de ponerla siempre encima: fijada es una ventana normal, las demás ventanas la tapan y pasa al frente al hacerle clic.
-  - Monitor de anclaje: entre los monitores no principales, el de mayor `bounds.x` (el más a la derecha). Con un solo monitor, el principal.
+  - Monitor de anclaje: entre los monitores no principales, el de mayor `bounds.x` (el más a la derecha). Con un solo monitor, el principal. **Reemplazado por SPEC 15:** ahora es la pantalla de más a la izquierda (menor `bounds.x`), esté donde esté la nota.
   - Anclada, la nota toca el borde derecho del área útil del monitor y ocupa siempre todo el alto del área útil (sin la barra de tareas), sin importar el alto libre.
   - Anclada, la ventana solo conserva el margen izquierdo de la sombra (60 px). Los márgenes superior, derecho e inferior pasan a 0, para no tapar clics del monitor vecino ni de la barra de tareas.
   - Anclada, la nota tiene esquinas cuadradas (radio 0) para encajar con el borde del monitor. Desfijada vuelve al radio de 16 px.

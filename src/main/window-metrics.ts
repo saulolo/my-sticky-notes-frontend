@@ -63,15 +63,11 @@ export interface DisplayInfo {
 }
 
 /**
- * Monitor de anclaje: entre los no principales, el de mayor `bounds.x` (el más a la derecha).
- * Con un solo monitor, el principal. Si `primaryId` no aparece, el primero de la lista.
+ * Monitor de anclaje (SPEC 15): la pantalla de más a la izquierda (menor `bounds.x`),
+ * esté donde esté la nota. Empate: la primera de la lista con esa `x`.
  */
-export function pickDockDisplay<D extends DisplayInfo>(displays: D[], primaryId: number): D {
-  const secondary = displays.filter((d) => d.id !== primaryId)
-  if (secondary.length > 0) {
-    return secondary.reduce((best, d) => (d.bounds.x > best.bounds.x ? d : best))
-  }
-  return displays.find((d) => d.id === primaryId) ?? displays[0]
+export function pickDockDisplay<D extends DisplayInfo>(displays: D[]): D {
+  return displays.reduce((best, d) => (d.bounds.x < best.bounds.x ? d : best))
 }
 
 /**
