@@ -9,7 +9,13 @@ import { shortDateLabel } from '../core/domain/date-label'
 import { addDays, dayDate, dayKey, dayLabel, pastDays, type DayKey } from '../core/domain/day'
 import { alertMessage, dueAlertTasks, msUntilNextHour } from '../core/domain/hour-alert'
 import type { Note } from '../core/domain/note'
-import { dayNote, progress, tasksOf, templateGroups } from '../core/domain/note-operations'
+import {
+  dayNote,
+  isDayNoteCollapsed,
+  progress,
+  tasksOf,
+  templateGroups
+} from '../core/domain/note-operations'
 import { IpcNoteRepository } from './infrastructure/ipc-note-repository'
 import { createAbout } from './ui/about'
 import { createCarryOver } from './ui/carry-over'
@@ -214,6 +220,7 @@ const carryOver = createCarryOver({ onCarryOver: () => store.carryOver() })
 // Bloc de notas del día (SPEC 13): debajo de todo, también de "Traer tareas de ayer".
 const dayNotes = createDayNotes({
   onChange: (day, html) => store.setDayNote(day, html),
+  onCollapsedChange: (day, collapsed) => store.setDayNoteCollapsed(day, collapsed),
   onFocusChange: (focused) => footer.setFormatEnabled(focused),
   onFormatState: (state) => footer.setFormatState(state)
 })
@@ -262,7 +269,7 @@ function render(current: Note): void {
 
   const tasks = tasksOf(current, day)
   taskList.render(tasks)
-  dayNotes.setContent(day, dayNote(current, day))
+  dayNotes.setContent(day, dayNote(current, day), isDayNoteCollapsed(current, day))
   const { done, total, percent } = progress(tasks)
   progressView.update(done, total, percent)
   // Solo en Hoy, con Hoy vacío, sin uso previo hoy y con un día de origen.

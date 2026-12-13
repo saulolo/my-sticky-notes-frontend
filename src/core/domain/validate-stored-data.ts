@@ -60,7 +60,28 @@ export function isNote(value: unknown): value is Note {
     (value.templates === undefined ||
       (Array.isArray(value.templates) && value.templates.every(isTemplateGroup))) &&
     // SPEC 13: solo la ausencia es válida; `null`, un array u otro valor invalidan el archivo.
-    (value.dayNotes === undefined || isDayNotes(value.dayNotes))
+    (value.dayNotes === undefined || isDayNotes(value.dayNotes)) &&
+    // SPEC 16: solo la ausencia es válida; `null` u otro valor invalidan el archivo.
+    (value.collapsedDayNotes === undefined ||
+      isCollapsedDayNotes(value.collapsedDayNotes, value.dayNotes))
+  )
+}
+
+/**
+ * `collapsedDayNotes` (SPEC 16): array de `DayKey` sin duplicados, cada uno con nota en
+ * `dayNotes`.
+ */
+function isCollapsedDayNotes(value: unknown, dayNotes: unknown): value is DayKey[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (day, i) =>
+        typeof day === 'string' &&
+        DAY_KEY.test(day) &&
+        value.indexOf(day) === i &&
+        isObj(dayNotes) &&
+        typeof dayNotes[day] === 'string'
+    )
   )
 }
 
@@ -152,7 +173,8 @@ function parseWindowPrefs(value: unknown): WindowPrefs | null {
 /**
  * Valida `StoredData` v1, v2 o v3 y devuelve siempre v3; si no es válido, `null`.
  * - v3: se devuelve `note.days` en el orden guardado (orden manual, sin reordenar), más
- *   `lastCarryOver`, `templates` (SPEC 12) y `dayNotes` (SPEC 13) si están.
+ *   `lastCarryOver`, `templates` (SPEC 12), `dayNotes` (SPEC 13) y `collapsedDayNotes` (SPEC 16)
+ *   si están.
  * - v2: igual, pero cada lista se ordena por hora una sola vez (migración SPEC 08).
  * - v1: se valida con las reglas estrictas, sus tareas pasan a `note.days[today]` ordenadas
  *   por hora (sin tareas, `days` queda `{}`) y `title` se descarta.
@@ -163,12 +185,13 @@ export function validateStoredData(value: unknown, today: DayKey): StoredData | 
   if (prefs === null) return null
 
   if ((value.version === 2 || value.version === 3) && isNote(value.note)) {
-    const { lastCarryOver, templates, dayNotes } = value.note
+    const { lastCarryOver, templates, dayNotes, collapsedDayNotes } = value.note
     const days = value.version === 2 ? sortDaysByHour(value.note.days) : value.note.days
     const note: Note = { days }
     if (lastCarryOver !== undefined) note.lastCarryOver = lastCarryOver
     if (templates !== undefined) note.templates = templates
     if (dayNotes !== undefined) note.dayNotes = dayNotes
+    if (collapsedDayNotes !== undefined) note.collapsedDayNotes = collapsedDayNotes
     return { version: 3, note, window: prefs }
   }
 

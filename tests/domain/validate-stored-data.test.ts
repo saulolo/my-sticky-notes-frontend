@@ -258,6 +258,46 @@ describe('validateStoredData v3', () => {
     })
   })
 
+  describe('collapsedDayNotes (SPEC 16)', () => {
+    const dayNotes = { '2026-11-14': 'Hoy', '2026-11-13': 'Ayer' }
+
+    it('ausente es válido y no aparece en la nota (archivo de SPEC 13)', () => {
+      const data = valid()
+      data.note = { days: {}, dayNotes }
+      expect(validateStoredData(data, TODAY)?.note).not.toHaveProperty('collapsedDayNotes')
+    })
+
+    it('acepta días con nota y los devuelve', () => {
+      const data = valid()
+      data.note = { days: {}, dayNotes, collapsedDayNotes: ['2026-11-13', '2026-11-14'] }
+      expect(validateStoredData(data, TODAY)?.note).toEqual({
+        days: {},
+        dayNotes,
+        collapsedDayNotes: ['2026-11-13', '2026-11-14']
+      })
+    })
+
+    it.each([
+      ['null', null],
+      ['un objeto', { '2026-11-14': true }],
+      ['un string', '2026-11-14'],
+      ['un día mal escrito', ['2026-11-4']],
+      ['un elemento que no es texto', [20261114]],
+      ['un día duplicado', ['2026-11-14', '2026-11-14']],
+      ['un día sin nota', ['2026-11-10']]
+    ])('rechaza collapsedDayNotes con %s', (_name, value) => {
+      const data = valid()
+      data.note = { days: {}, dayNotes, collapsedDayNotes: value }
+      expect(validateStoredData(data, TODAY)).toBeNull()
+    })
+
+    it('rechaza collapsedDayNotes sin dayNotes', () => {
+      const data = valid()
+      data.note = { days: {}, collapsedDayNotes: ['2026-11-14'] }
+      expect(validateStoredData(data, TODAY)).toBeNull()
+    })
+  })
+
   it('acepta nota sin días, días vacíos y posición numérica', () => {
     const data = valid()
     data.note = { days: {} }

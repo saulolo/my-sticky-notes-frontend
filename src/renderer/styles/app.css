@@ -846,10 +846,32 @@ body {
 .day-notes-box[hidden] {
   display: none;
 }
+/*
+ * Doblez de hoja (SPEC 16): con la nota expandida, la esquina inferior derecha queda cortada en
+ * diagonal (triángulo del color de la nota) y la solapa doblada, más clara, la tapa. Contraída no.
+ */
+.day-notes-box:not(.is-collapsed) {
+  border-bottom-right-radius: 0;
+}
+.day-notes-box:not(.is-collapsed)::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(to top left, var(--bg-note) 50%, #48484d 50%);
+  border-top-left-radius: 3px;
+  box-shadow: -1px -1px 2px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
 .day-notes {
   /* A la derecha deja sitio a la papelera. */
   padding: 4px 34px 6px 10px;
   min-height: 1.5em;
+  /* SPEC 16: crece hasta 8 renglones (el padding va aparte); a partir de ahí, scroll propio. */
+  max-height: calc(8 * 1.5em);
+  overflow-y: auto;
   color: var(--text-body);
   font-size: 13px;
   line-height: 1.5;
@@ -874,6 +896,57 @@ body {
 }
 .delete-note:hover {
   color: var(--bg-close-hover);
+}
+/* Contraer/expandir (SPEC 16): a la izquierda de la papelera, visible siempre que hay texto. */
+.toggle-note {
+  position: absolute;
+  top: 8px;
+  right: 30px;
+  display: none;
+}
+.day-notes-box.has-text .toggle-note {
+  display: inline-flex;
+}
+/* Con el chevron, el texto deja sitio a los dos botones. */
+.day-notes-box.has-text .day-notes {
+  padding-right: 58px;
+}
+/* Nota contraída: una línea con el primer renglón en texto plano, cortada con "…". */
+.day-notes-summary {
+  display: block;
+  width: 100%;
+  padding: 4px 58px 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--text-body);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.day-notes-summary[hidden],
+.day-notes[hidden] {
+  display: none;
+}
+.day-notes-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.day-notes::-webkit-scrollbar {
+  width: 6px;
+}
+.day-notes::-webkit-scrollbar-thumb {
+  background: var(--bg-on);
+  border-radius: 3px;
+}
+/* La barra termina antes del doblez de hoja (16 px en la esquina inferior derecha). */
+.day-notes::-webkit-scrollbar-track {
+  margin-bottom: 14px;
 }
 .day-notes.is-empty::before {
   content: attr(data-placeholder);

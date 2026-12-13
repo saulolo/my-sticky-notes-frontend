@@ -141,6 +141,11 @@ export class NoteStore {
     return this.change((n) => ops.setDayNote(n, day, html))
   }
 
+  /** Contrae o expande la nota del día `day` (SPEC 16). */
+  setDayNoteCollapsed(day: DayKey, collapsed: boolean): boolean {
+    return this.change((n) => ops.setDayNoteCollapsed(n, day, collapsed))
+  }
+
   toggleSubtasksCollapsed(taskId: string): boolean {
     return this.change((n) => ops.toggleSubtasksCollapsed(n, taskId))
   }

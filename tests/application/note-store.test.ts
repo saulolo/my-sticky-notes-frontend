@@ -73,6 +73,25 @@ describe('NoteStore', () => {
     expect(await repository.load()).not.toHaveProperty('dayNotes')
   })
 
+  it('setDayNoteCollapsed contrae, expande, devuelve false si no cambia y autoguarda (SPEC 16)', async () => {
+    const repository = new InMemoryNoteRepository()
+    const store = new NoteStore({
+      repository,
+      clock: { now: () => new Date(2026, 10, 12, 13) },
+      newId: () => 'x',
+      saveDebounceMs: 0
+    })
+    expect(store.setDayNoteCollapsed(D, true)).toBe(false)
+    store.setDayNote(D, 'Hola')
+    expect(store.setDayNoteCollapsed(D, true)).toBe(true)
+    expect(store.setDayNoteCollapsed(D, true)).toBe(false)
+    await store.flush()
+    expect((await repository.load()).collapsedDayNotes).toEqual([D])
+    expect(store.setDayNoteCollapsed(D, false)).toBe(true)
+    await store.flush()
+    expect(await repository.load()).not.toHaveProperty('collapsedDayNotes')
+  })
+
   it('arranca con la nota por defecto', () => {
     const { store } = setup()
     expect(store.getNote()).toEqual({ days: {} })

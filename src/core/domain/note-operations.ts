@@ -218,9 +218,44 @@ export function setDayNote(note: Note, day: DayKey, html: string): Note {
   const dayNotes = { ...note.dayNotes }
   if (html === '') delete dayNotes[day]
   else dayNotes[day] = html
-  if (Object.keys(dayNotes).length > 0) return { ...note, dayNotes }
-  const rest = { ...note }
+  // SPEC 16: una nota borrada deja de estar contraída.
+  const base =
+    html === ''
+      ? withCollapsedDayNotes(
+          note,
+          (note.collapsedDayNotes ?? []).filter((d) => d !== day)
+        )
+      : note
+  if (Object.keys(dayNotes).length > 0) return { ...base, dayNotes }
+  const rest = { ...base }
   delete rest.dayNotes
+  return rest
+}
+
+/** Nota del día `day` contraída (SPEC 16). */
+export function isDayNoteCollapsed(note: Note, day: DayKey): boolean {
+  return note.collapsedDayNotes?.includes(day) ?? false
+}
+
+/**
+ * Contrae o expande la nota del día `day` (SPEC 16). Mismo objeto si el día no tiene nota o el
+ * estado ya es ese. La lista vacía borra la clave `collapsedDayNotes`.
+ */
+export function setDayNoteCollapsed(note: Note, day: DayKey, collapsed: boolean): Note {
+  if (dayNote(note, day) === '' || isDayNoteCollapsed(note, day) === collapsed) return note
+  const current = note.collapsedDayNotes ?? []
+  return withCollapsedDayNotes(
+    note,
+    collapsed ? [...current, day] : current.filter((d) => d !== day)
+  )
+}
+
+/** Fija `collapsedDayNotes`; vacía = sin clave. Mismo objeto si la lista no cambia de largo. */
+function withCollapsedDayNotes(note: Note, list: DayKey[]): Note {
+  if (list.length === (note.collapsedDayNotes?.length ?? 0)) return note
+  if (list.length > 0) return { ...note, collapsedDayNotes: list }
+  const rest = { ...note }
+  delete rest.collapsedDayNotes
   return rest
 }
 
@@ -413,7 +448,7 @@ export function canCarryOver(note: Note, today: DayKey): boolean {
 /**
  * Copia (no mueve) las tareas del día de origen al final de la lista de `today`, todas con
  * `done: false` y con ids nuevos (tareas y subtareas); fija `lastCarryOver = today`. Si el
- * origen tiene nota y Hoy no, también copia la nota (SPEC 13).
+ * origen tiene nota y Hoy no, también copia la nota (SPEC 13), expandida (SPEC 16).
  * Si `canCarryOver` es falso devuelve el mismo `Note`.
  */
 export function carryOver(note: Note, today: DayKey, newId: () => string): Note {
