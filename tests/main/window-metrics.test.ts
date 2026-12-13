@@ -78,23 +78,69 @@ function display(id: number, bounds: Rect, workArea: Rect = bounds): DisplayInfo
   return { id, bounds, workArea }
 }
 
+// Configuración real del usuario (SPEC 15): principal, monitor a la izquierda y TV arriba a la derecha.
+const primaryBounds: Rect = { x: 0, y: 0, width: 1920, height: 1080 }
+const leftBounds: Rect = { x: -1920, y: 0, width: 1920, height: 1080 }
+const tvBounds: Rect = { x: 896, y: -768, width: 1024, height: 768 }
+const taskbar = 40
+const workAreaOf = (b: Rect): Rect => ({ ...b, height: b.height - taskbar })
+const primaryDisplay = display(1, primaryBounds, workAreaOf(primaryBounds))
+const tvDisplay = display(2, tvBounds, workAreaOf(tvBounds))
+const leftDisplay = display(3, leftBounds, workAreaOf(leftBounds))
+const threeDisplays = [primaryDisplay, tvDisplay, leftDisplay]
+
 describe('pickDockDisplay', () => {
-  const primary = display(1, main)
-
-  it('con un solo monitor, el principal', () => {
-    expect(pickDockDisplay([primary], 1)).toBe(primary)
+  it('con las tres pantallas, el monitor izquierdo, en cualquier orden de la lista', () => {
+    expect(pickDockDisplay(threeDisplays)).toBe(leftDisplay)
+    expect(pickDockDisplay([leftDisplay, tvDisplay, primaryDisplay])).toBe(leftDisplay)
+    expect(pickDockDisplay([tvDisplay, leftDisplay, primaryDisplay])).toBe(leftDisplay)
   })
 
-  it('con dos monitores, el no principal aunque esté a la izquierda', () => {
-    const left = display(2, { x: -1280, y: 0, width: 1280, height: 1024 })
-    expect(pickDockDisplay([primary, left], 1)).toBe(left)
+  it('sin el monitor izquierdo, la principal (no el TV)', () => {
+    expect(pickDockDisplay([primaryDisplay, tvDisplay])).toBe(primaryDisplay)
+    expect(pickDockDisplay([tvDisplay, primaryDisplay])).toBe(primaryDisplay)
   })
 
-  it('entre varios no principales, el de mayor bounds.x', () => {
-    const right = display(2, second)
-    const left = display(3, { x: -1280, y: 0, width: 1280, height: 1024 })
-    const farRight = display(4, { x: 3200, y: 0, width: 1920, height: 1080 })
-    expect(pickDockDisplay([left, primary, farRight, right], 1)).toBe(farRight)
+  it('sin el TV, el monitor izquierdo', () => {
+    expect(pickDockDisplay([primaryDisplay, leftDisplay])).toBe(leftDisplay)
+  })
+
+  it('empate en bounds.x: la primera de la lista', () => {
+    const below = display(4, { x: -1920, y: 1080, width: 1920, height: 1080 })
+    expect(pickDockDisplay([below, leftDisplay])).toBe(below)
+    expect(pickDockDisplay([leftDisplay, below])).toBe(leftDisplay)
+  })
+
+  it('con un solo monitor, ese monitor', () => {
+    expect(pickDockDisplay([primaryDisplay])).toBe(primaryDisplay)
+  })
+})
+
+describe('tres pantallas con coordenadas negativas (SPEC 15)', () => {
+  const workAreas = threeDisplays.map((d) => d.workArea)
+
+  it('isHeaderVisible acepta una posición en el monitor izquierdo (x negativo)', () => {
+    expect(isHeaderVisible(-1500, 200, workAreas)).toBe(true)
+  })
+
+  it('isHeaderVisible acepta una posición en el TV (y negativo)', () => {
+    expect(isHeaderVisible(1000, -700, workAreas)).toBe(true)
+  })
+
+  it('isHeaderVisible rechaza una posición en el TV si el TV no está', () => {
+    const withoutTv = [primaryDisplay, leftDisplay].map((d) => d.workArea)
+    expect(isHeaderVisible(1000, -700, withoutTv)).toBe(false)
+  })
+
+  it('dockedBounds en el monitor izquierdo: borde derecho en 0, todo el alto del área útil', () => {
+    const area = leftDisplay.workArea
+    expect(dockedBounds(area, false)).toEqual({
+      x: 0 - DOCKED_NOTE_WIDTH - DOCKED_MARGIN.left,
+      y: area.y,
+      width: 368,
+      height: area.height
+    })
+    expect(dockedBounds(area, false).x).toBe(-368)
   })
 })
 

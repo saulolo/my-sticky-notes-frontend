@@ -49,7 +49,7 @@ interface ResizeDrag {
 /**
  * Estado de la ventana (fijada, colapsada, posición, alto) y su persistencia en `note.json`.
  * Fijar ancla la nota al borde derecho del monitor de anclaje (`pickDockDisplay`), a todo el alto:
- * anclada no se mueve, no cambia de alto y no guarda `x`/`y`. Desfijar vuelve a la posición y el alto libres.
+ * la pantalla de más a la izquierda, esté donde esté la nota libre. Anclada no se mueve, no cambia de alto y no guarda `x`/`y`. Desfijar vuelve a la posición y el alto libres.
  * Fijar y colapsar se guardan al instante; la posición libre, con debounce tras `move`.
  */
 export class WindowControls {
@@ -262,7 +262,7 @@ export class WindowControls {
   }
 
   private dockDisplay(): Display {
-    return pickDockDisplay(screen.getAllDisplays(), screen.getPrimaryDisplay().id)
+    return pickDockDisplay(screen.getAllDisplays())
   }
 
   /** Bounds anclados (todo el alto) en el monitor de anclaje actual. */

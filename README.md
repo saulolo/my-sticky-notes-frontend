@@ -78,7 +78,7 @@ Cada día empieza limpio, con un clic traes las tareas de ayer y todo se guarda 
 | **Memoria** | ~110 MB con la app abierta |
 | **Permisos** | Ninguno para "Solo para mí"; administrador para "Para todos los usuarios" |
 | **Internet** | No hace falta (solo para descargar el instalador) |
-| **Pantalla** | Alto útil mínimo de 300 px para la nota. Con varios monitores, la nota fijada se ancla al de más a la derecha |
+| **Pantalla** | Alto útil mínimo de 300 px para la nota. Con varios monitores, la nota fijada se ancla a la pantalla de más a la izquierda |
 
 ---
 
@@ -215,7 +215,7 @@ La pestaña **Plantillas** (el icono a la izquierda de la fila de días) guarda 
 
 | Botón | Qué hace |
 |---|---|
-| **Fijar** | Ancla la nota al borde derecho del monitor no principal más a la derecha (con un solo monitor, el principal), a todo el alto sin tapar la barra de tareas. Anclada no se mueve ni cambia de alto, y en el pie dice **Fijada**. Además, **la app se abre sola al iniciar sesión**. Desfijar la devuelve a su posición y alto libres. |
+| **Fijar** | Ancla la nota al borde derecho de la pantalla de más a la izquierda (con un solo monitor, ese), esté donde esté la nota, a todo el alto sin tapar la barra de tareas. Anclada no se mueve ni cambia de alto, y en el pie dice **Fijada**. Además, **la app se abre sola al iniciar sesión**. Desfijar la devuelve a su posición y alto libres. |
 | **Siempre encima** | La ventana queda delante de las demás, libre o anclada. Es independiente de Fijar. |
 | **Colapsar** | Deja solo la fila de arriba de la cabecera (chevron arriba). Con la nota colapsada el botón dice **Expandir** y muestra el chevron abajo. |
 | **Minimizar** (—) | Minimizado nativo de Windows; vuelve con el icono de la barra de tareas o Alt+Tab, tal como estaba. |
