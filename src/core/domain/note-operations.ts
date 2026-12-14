@@ -572,6 +572,22 @@ export function copyTemplateToDay(
   return withDay(note, day, [...tasksOf(note, day), ...copies])
 }
 
+/**
+ * Tareas y subtareas hechas sumando todos los días (las plantillas no tienen checks). Si sube tras
+ * una acción del usuario, algo se marcó: suena el "tic" (SPEC 17).
+ */
+export function doneInDays(note: Note): number {
+  return Object.values(note.days).reduce((sum, tasks) => sum + progress(tasks).done, 0)
+}
+
+/**
+ * El día se acaba de completar (SPEC 17, celebración): antes faltaba algo y ahora está todo hecho,
+ * con al menos una tarea. Abrir la app o cambiar a un día ya completo no pasa por aquí.
+ */
+export function justCompleted(before: Progress, after: Progress): boolean {
+  return after.total > 0 && after.done === after.total && before.done < before.total
+}
+
 /** Cuenta tareas y subtareas de una lista: M = todas, N = las que tienen `done`. */
 export function progress(tasks: readonly Task[]): Progress {
   let total = 0

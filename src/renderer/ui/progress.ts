@@ -1,12 +1,13 @@
-import { dayLabel, type DayKey } from '../../core/domain/day'
+import { ofDayText } from '../../core/domain/confirm-text'
+import type { DayKey } from '../../core/domain/day'
 import { el } from './dom'
 import { icons } from './icons'
 
 export interface ProgressView {
   elements: HTMLElement[]
   update(done: number, total: number, percent: number): void
-  /** Refleja el estado del aviso por hora en el switch (no dispara `onToggleAlerts`). */
-  setAlertsOn(on: boolean): void
+  /** Celebración (SPEC 17): pulso del anillo y partículas durante ~1 s. */
+  celebrate(): void
 }
 
 export interface ProgressHandlers {
@@ -16,8 +17,6 @@ export interface ProgressHandlers {
   onOpenNotes(): void
   /** `true` = marcar todas; `false` = desmarcar todas. */
   onSetAllDone(done: boolean): void
-  /** El usuario encendió (`true`) o apagó (`false`) el aviso por hora. */
-  onToggleAlerts(on: boolean): void
   /** Papelera "Borrar todas" (SPEC 12): `opener` recibe el foco si se cancela. */
   onDeleteAll(opener: HTMLElement): void
 }
@@ -33,9 +32,7 @@ export function deleteAllText(
   today: DayKey,
   hasNote = false
 ): string {
-  const label = dayLabel(day, today)
-  const named = ['Hoy', 'Ayer', 'Mañana'].includes(label)
-  const ofDay = named ? `de ${label}` : `del ${label.charAt(0).toLowerCase()}${label.slice(1)}`
+  const ofDay = ofDayText(day, today)
   const andNote = hasNote ? ' y la nota' : ''
   return taskCount === 1
     ? `¿Borrar la tarea${andNote} ${ofDay}?`
@@ -65,17 +62,11 @@ export function createProgress(handlers: ProgressHandlers): ProgressView {
       <div class="progress-actions">
         <button class="ib sm progress-all" type="button">${icons.checkCheck(14)}</button>
         <button class="ib sm progress-delete-all" type="button" title="Borrar todas" aria-label="Borrar todas">${icons.trash(14)}</button>
-        <div class="divider progress-divider"></div>
-        <div class="alert-toggle">
-          ${icons.bell(14)}
-          <button class="alert-switch" type="button" role="switch" aria-checked="false"></button>
-        </div>
       </div>
     </div>`)
   const ringFill = head.querySelector<SVGCircleElement>('.progress-ring-fill')!
   const ringWrap = head.querySelector<HTMLElement>('.progress-ring-wrap')!
   const count = head.querySelector<HTMLElement>('.progress-count')!
-  const divider = head.querySelector<HTMLElement>('.progress-divider')!
   head
     .querySelector<HTMLButtonElement>('.new-task')!
     .addEventListener('click', () => handlers.onNewTask())
@@ -89,28 +80,42 @@ export function createProgress(handlers: ProgressHandlers): ProgressView {
   const deleteAllBtn = head.querySelector<HTMLButtonElement>('.progress-delete-all')!
   deleteAllBtn.addEventListener('click', () => handlers.onDeleteAll(deleteAllBtn))
 
-  const alertSwitch = head.querySelector<HTMLButtonElement>('.alert-switch')!
-  let alertsOn = false
-  const setAlertsOn = (on: boolean): void => {
-    alertsOn = on
-    const label = on ? 'Desactivar aviso por hora' : 'Activar aviso por hora'
-    alertSwitch.setAttribute('aria-checked', String(on))
-    alertSwitch.setAttribute('aria-label', label)
-    alertSwitch.title = label
-  }
-  setAlertsOn(false)
-  // Un <button> ya responde a clic, Espacio y Enter.
-  alertSwitch.addEventListener('click', () => {
-    setAlertsOn(!alertsOn)
-    handlers.onToggleAlerts(alertsOn)
-  })
-
   const track = el(`<div class="progress-track"><div class="progress-fill"></div></div>`)
   const fill = track.querySelector<HTMLElement>('.progress-fill')!
 
+  /** Lo que dura la celebración; luego se quitan la clase y las partículas. */
+  const CELEBRATE_MS = 1100
+  const PARTICLES = 12
+  let celebrateTimer: ReturnType<typeof setTimeout> | null = null
+  function celebrate(): void {
+    if (celebrateTimer !== null) clearTimeout(celebrateTimer)
+    ringWrap.querySelector('.confetti')?.remove()
+    ringWrap.classList.remove('is-celebrating')
+    // Reinicia la animación del pulso si llega otra seguida.
+    void ringWrap.offsetWidth
+    ringWrap.classList.add('is-celebrating')
+    const burst = el(`<span class="confetti" aria-hidden="true"></span>`)
+    for (let i = 0; i < PARTICLES; i++) {
+      const angle = (360 / PARTICLES) * i + (i % 2 === 0 ? 8 : -8)
+      const distance = 22 + (i % 3) * 6
+      const piece = el(`<span class="confetti-piece"></span>`)
+      piece.style.setProperty('--angle', `${angle}deg`)
+      piece.style.setProperty('--distance', `${distance}px`)
+      piece.classList.toggle('is-alt', i % 3 === 1)
+      piece.classList.toggle('is-square', i % 2 === 1)
+      burst.append(piece)
+    }
+    ringWrap.append(burst)
+    celebrateTimer = setTimeout(() => {
+      celebrateTimer = null
+      burst.remove()
+      ringWrap.classList.remove('is-celebrating')
+    }, CELEBRATE_MS)
+  }
+
   return {
     elements: [head, track],
-    setAlertsOn,
+    celebrate,
     update(done, total, percent): void {
       count.textContent = `${done}/${total}`
       count.classList.toggle('is-complete', total > 0 && done === total)
@@ -123,8 +128,8 @@ export function createProgress(handlers: ProgressHandlers): ProgressView {
       allBtn.setAttribute('aria-label', label)
       allBtn.classList.toggle('is-on', !markAll)
       allBtn.hidden = total === 0
-      deleteAllBtn.hidden = total === 0
-      divider.hidden = total === 0
+      // "Borrar todas" solo con todo hecho (tareas y subtareas), SPEC 17.
+      deleteAllBtn.hidden = total === 0 || markAll
       fill.style.width = `${percent}%`
       // Trazo de `percent` unidades y hueco del resto; al 100 % sin hueco (cierra el círculo) y al
       // 0 % sin trazo (no queda una marca suelta arriba).

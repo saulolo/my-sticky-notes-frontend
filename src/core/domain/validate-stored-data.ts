@@ -8,7 +8,18 @@ import {
   type TemplateGroup
 } from './note'
 import { tasksByHour } from './note-operations'
-import { MIN_NOTE_HEIGHT, MIN_NOTE_WIDTH, type StoredData, type WindowPrefs } from './window-prefs'
+import {
+  isTextSize,
+  isHourFormat,
+  isOpacity,
+  isAlertVolume,
+  isDockSide,
+  isThemeId,
+  MIN_NOTE_HEIGHT,
+  MIN_NOTE_WIDTH,
+  type StoredData,
+  type WindowPrefs
+} from './window-prefs'
 
 type Obj = Record<string, unknown>
 
@@ -137,6 +148,10 @@ const isNoteWidth = (value: unknown): value is number =>
 /**
  * Preferencias de ventana. `height` es opcional (un archivo de la SPEC 03 no lo tiene): si falta
  * vale `null`; `width` igual (SPEC 09). `alwaysOnTop` también (un archivo de la SPEC 04 no lo tiene): si falta vale `false`; `hourAlerts` igual (SPEC 11).
+ * SPEC 17: `theme`, `confirmDelete`, `textSize` y `launchAtLogin` se resuelven siempre (ausente =
+ * 'dark', false, 'normal' y el valor de `pinned`); `hourFormat`, `opacity` y `alertVolume` también
+ * (ausente = '24h', 100 y 100), y `checkSound`, `celebrate`, `dockSide` y `trayMode` (ausente = false,
+ * true, 'right' y false).
  * Se devuelve un objeto nuevo con solo las claves conocidas.
  */
 function parseWindowPrefs(value: unknown): WindowPrefs | null {
@@ -158,6 +173,30 @@ function parseWindowPrefs(value: unknown): WindowPrefs | null {
   if (typeof alwaysOnTop !== 'boolean') return null
   const hourAlerts = value.hourAlerts === undefined ? false : value.hourAlerts
   if (typeof hourAlerts !== 'boolean') return null
+  // SPEC 17: ausentes toman su valor por defecto; `launchAtLogin` el de `pinned` (antes el
+  // inicio con Windows seguía a Fijar). Presentes deben ser del tipo exacto.
+  const theme = value.theme === undefined ? 'dark' : value.theme
+  if (!isThemeId(theme)) return null
+  const confirmDelete = value.confirmDelete === undefined ? false : value.confirmDelete
+  if (typeof confirmDelete !== 'boolean') return null
+  const textSize = value.textSize === undefined ? 'normal' : value.textSize
+  if (!isTextSize(textSize)) return null
+  const launchAtLogin = value.launchAtLogin === undefined ? value.pinned : value.launchAtLogin
+  if (typeof launchAtLogin !== 'boolean') return null
+  const hourFormat = value.hourFormat === undefined ? '24h' : value.hourFormat
+  if (!isHourFormat(hourFormat)) return null
+  const opacity = value.opacity === undefined ? 100 : value.opacity
+  if (!isOpacity(opacity)) return null
+  const alertVolume = value.alertVolume === undefined ? 100 : value.alertVolume
+  if (!isAlertVolume(alertVolume)) return null
+  const checkSound = value.checkSound === undefined ? false : value.checkSound
+  if (typeof checkSound !== 'boolean') return null
+  const celebrate = value.celebrate === undefined ? true : value.celebrate
+  if (typeof celebrate !== 'boolean') return null
+  const dockSide = value.dockSide === undefined ? 'right' : value.dockSide
+  if (!isDockSide(dockSide)) return null
+  const trayMode = value.trayMode === undefined ? false : value.trayMode
+  if (typeof trayMode !== 'boolean') return null
   return {
     pinned: value.pinned,
     collapsed: value.collapsed,
@@ -166,7 +205,18 @@ function parseWindowPrefs(value: unknown): WindowPrefs | null {
     height,
     width,
     alwaysOnTop,
-    hourAlerts
+    hourAlerts,
+    theme,
+    confirmDelete,
+    textSize,
+    launchAtLogin,
+    hourFormat,
+    opacity,
+    alertVolume,
+    checkSound,
+    celebrate,
+    dockSide,
+    trayMode
   }
 }
 

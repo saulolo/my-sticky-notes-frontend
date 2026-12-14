@@ -29,14 +29,18 @@ export function canRegisterAutoLaunch({
 }
 
 /**
- * Inicio automático ligado a Fijar: fijada se abre al iniciar sesión, desfijada no.
- * Registra el `.exe` instalado sin argumentos, con nombre `My Sticky Notes`. Mismo `path`,
+ * Inicio automático con Windows según el ajuste "Iniciar con Windows" (SPEC 17; antes seguía a
+ * Fijar). Registra el `.exe` instalado sin argumentos, con nombre `My Sticky Notes`. Mismo `path`,
  * `args` y `name` al quitar, para que Windows encuentre la entrada.
  */
-export function syncAutoLaunch(app: LoginItemApp, pinned: boolean, context: LaunchContext): void {
+export function syncAutoLaunch(
+  app: LoginItemApp,
+  launchAtLogin: boolean,
+  context: LaunchContext
+): void {
   if (!canRegisterAutoLaunch(context)) return
   app.setLoginItemSettings({
-    openAtLogin: pinned,
+    openAtLogin: launchAtLogin,
     path: context.execPath,
     args: [],
     name: LOGIN_ITEM_NAME

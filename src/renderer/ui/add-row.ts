@@ -1,4 +1,5 @@
-import { parseHour } from '../../core/domain/note'
+import { formatHour, parseHourInput } from '../../core/domain/hour-format'
+import type { HourFormat } from '../../core/domain/window-prefs'
 import { el } from './dom'
 import { icons } from './icons'
 
@@ -10,6 +11,24 @@ export interface AddRowHandlers {
   onAdd(text: string, hour: number | undefined): boolean
   /** Hora actual, para el placeholder del campo de hora. */
   currentHour(): number
+  /** Formato de las horas (SPEC 17). */
+  hourFormat(): HourFormat
+}
+
+/**
+ * Ajusta un campo de hora al formato (SPEC 17): en 24 h solo dos cifras con teclado numérico
+ * (como siempre); en 12 h cabe `12 p. m.`. `label` es el inicio del `aria-label`.
+ */
+export function setHourFieldFormat(
+  input: HTMLInputElement,
+  format: HourFormat,
+  label: string
+): void {
+  const is12h = format === '12h'
+  input.setAttribute('aria-label', is12h ? `${label} (por ejemplo 2 p. m.)` : `${label} (0 a 23)`)
+  input.maxLength = is12h ? 8 : 2
+  if (is12h) input.removeAttribute('inputmode')
+  else input.inputMode = 'numeric'
 }
 
 export interface AddRowView {
@@ -23,11 +42,11 @@ export interface AddRowView {
  * Enter crea la tarea y deja el foco en la siguiente. Perder el foco crea la tarea con lo
  * escrito (hora no válida = hora actual) y oculta la fila; Esc la oculta y descarta lo escrito.
  */
-export function createAddRow({ onAdd, currentHour }: AddRowHandlers): AddRowView {
+export function createAddRow({ onAdd, currentHour, hourFormat }: AddRowHandlers): AddRowView {
   const row = el(`
     <div class="add-row" hidden>
       <button class="add-btn" type="button" aria-label="Añadir tarea">${icons.plus(12, 2.5)}</button>
-      <input class="hour-in" aria-label="Hora de la tarea (0 a 23)" title="Hora (0–23). Vacío = hora actual" inputmode="numeric" maxlength="2" />
+      <input class="hour-in" />
       <input class="add-in" aria-label="Nueva tarea" placeholder="Añadir nueva tarea…" />
       <span class="kbd">Enter</span>
     </div>`)
@@ -35,13 +54,20 @@ export function createAddRow({ onAdd, currentHour }: AddRowHandlers): AddRowView
   const input = row.querySelector<HTMLInputElement>('.add-in')!
   const button = row.querySelector<HTMLButtonElement>('.add-btn')!
 
+  // Placeholder (hora actual) y atributos según el formato de hora vigente (SPEC 17).
   const refreshPlaceholder = (): void => {
-    hourInput.placeholder = String(currentHour())
+    const format = hourFormat()
+    hourInput.placeholder = formatHour(currentHour(), format)
+    setHourFieldFormat(hourInput, format, 'Hora de la tarea')
+    hourInput.title =
+      format === '12h'
+        ? 'Hora (2 p. m., 14…). Vacío = hora actual'
+        : 'Hora (0–23). Vacío = hora actual'
   }
   refreshPlaceholder()
 
   const submit = (): void => {
-    const hour = parseHour(hourInput.value)
+    const hour = parseHourInput(hourInput.value, hourFormat())
     if (hour === null) {
       hourInput.classList.add('is-invalid')
       hourInput.focus()
@@ -84,7 +110,8 @@ export function createAddRow({ onAdd, currentHour }: AddRowHandlers): AddRowView
   row.addEventListener('focusout', (event) => {
     const next = event.relatedTarget as Node | null
     if (next && row.contains(next)) return
-    if (input.value.trim()) onAdd(input.value, parseHour(hourInput.value) ?? undefined)
+    if (input.value.trim())
+      onAdd(input.value, parseHourInput(hourInput.value, hourFormat()) ?? undefined)
     close()
   })
   hourInput.addEventListener('input', () => hourInput.classList.remove('is-invalid'))

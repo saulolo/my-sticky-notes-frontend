@@ -7,6 +7,7 @@ import { APP_ID } from './app-identity'
 import { userDataDir } from './app-paths'
 import { syncAutoLaunch } from './auto-launch'
 import { registerIpc } from './ipc'
+import { createTrayController } from './tray'
 import { JsonNoteRepository } from './json-note-repository'
 import { WindowControls } from './window-controls'
 
@@ -24,6 +25,7 @@ const isPrimaryInstance = app.requestSingleInstanceLock()
 if (!isPrimaryInstance) {
   app.quit()
 } else {
+  // También si estaba oculta en la bandeja (SPEC 17).
   app.on('second-instance', () => {
     const window = BrowserWindow.getAllWindows()[0]
     if (!window) return
@@ -70,8 +72,16 @@ function createWindow(windowControls: WindowControls): void {
     return { action: 'deny' }
   })
 
-  // Anclada desde el primer cuadro: el renderer lee `?docked=1` antes de pintar.
-  const query: Record<string, string> = windowControls.docked ? { docked: '1' } : {}
+  // Anclada, con su tema y su tamaño de texto desde el primer cuadro: el renderer lee `?docked=1`,
+  // `?theme=`, `?textSize=` y `?hourFormat=` antes de pintar (SPEC 17: sin destello de Oscuro ni
+  // salto al abrir).
+  const query: Record<string, string> = {
+    theme: windowControls.getPrefs().theme ?? 'dark',
+    textSize: windowControls.getPrefs().textSize ?? 'normal',
+    hourFormat: windowControls.getPrefs().hourFormat ?? '24h',
+    dockSide: windowControls.getPrefs().dockSide ?? 'right',
+    ...(windowControls.docked ? { docked: '1' } : {})
+  }
   // HMR en desarrollo (electron-vite); en producción se carga el HTML local.
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     const url = new URL(process.env['ELECTRON_RENDERER_URL'])
@@ -95,24 +105,33 @@ app.whenReady().then(async () => {
     dayKey(new Date())
   )
   const stored = await repository.load()
-  // Inicio automático ligado a Fijar: se sincroniza al arrancar y al fijar/desfijar.
+  // Inicio con Windows (SPEC 17): se sincroniza al arrancar y al cambiar el ajuste; Fijar ya no lo toca.
   const launchContext = {
     env: process.env,
     argv: process.argv,
     execPath: process.execPath,
     isPackaged: app.isPackaged
   }
-  const syncLaunch = (pinned: boolean): void => {
+  const syncLaunch = (launchAtLogin: boolean): void => {
     try {
-      syncAutoLaunch(app, pinned, launchContext)
+      syncAutoLaunch(app, launchAtLogin, launchContext)
     } catch (error) {
       console.error('No se pudo actualizar el inicio automático', error)
     }
   }
-  syncLaunch(stored.window.pinned)
+  syncLaunch(stored.window.launchAtLogin ?? stored.window.pinned)
   const windowControls = new WindowControls(repository, stored.window, syncLaunch)
   controls = windowControls
   registerIpc(repository, windowControls, icon)
+
+  // Bandeja del sistema (SPEC 17): icono junto al reloj mientras el ajuste está encendido.
+  const tray = createTrayController(icon, {
+    onToggle: () => windowControls.toggleVisible(),
+    onShow: () => windowControls.show(),
+    onQuit: () => windowControls.requestQuit(() => app.quit())
+  })
+  windowControls.onTrayModeChange = (on) => tray.setEnabled(on)
+  tray.setEnabled(windowControls.trayMode)
 
   createWindow(windowControls)
 

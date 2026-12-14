@@ -28,6 +28,11 @@ export interface DayNotesHandlers {
   onChange(day: DayKey, html: string): void
   /** El usuario contrajo o expandió la nota del día (SPEC 16). */
   onCollapsedChange(day: DayKey, collapsed: boolean): void
+  /**
+   * Papelera de la nota (SPEC 17): llama a `onConfirm` para borrar, al momento o tras confirmar.
+   * `opener` (la papelera) recibe el foco si se cancela.
+   */
+  confirmDelete(day: DayKey, opener: HTMLElement, onConfirm: () => void): void
   onFocusChange?(focused: boolean): void
   /** Formato en la posición del cursor (se avisa al mover el cursor o la selección). */
   onFormatState?(state: FormatState): void
@@ -233,9 +238,20 @@ export function createDayNotes(handlers: DayNotesHandlers): DayNotesView {
     focusAtEnd()
   })
 
-  // Papelera (como la de las tareas): borra la nota del día al momento y oculta el bloc.
+  // Papelera (como la de las tareas): borra la nota del día y oculta el bloc; con "Preguntar
+  // antes de borrar" encendido, tras confirmar (SPEC 17).
   deleteButton.addEventListener('mousedown', (event) => event.preventDefault())
   deleteButton.addEventListener('click', () => {
+    if (day === null) return
+    const noteDay = day
+    handlers.confirmDelete(noteDay, deleteButton, () => {
+      // Si mientras se preguntaba cambió el día mostrado, no se toca el bloc.
+      if (day === noteDay) deleteNote()
+      else handlers.onChange(noteDay, '')
+    })
+  })
+
+  function deleteNote(): void {
     opened = false
     // La nota borrada deja de estar contraída (el dominio también la quita de la lista).
     collapsed = false
@@ -245,7 +261,7 @@ export function createDayNotes(handlers: DayNotesHandlers): DayNotesView {
     syncCollapsed()
     syncVisible()
     if (day !== null) handlers.onChange(day, '')
-  })
+  }
 
   editor.addEventListener('focus', () => {
     handlers.onFocusChange?.(true)

@@ -5,28 +5,40 @@ import './styles/tokens.css'
 import './styles/app.css'
 
 import { NoteStore } from '../core/application/note-store'
+import { deleteDayNoteText, deleteSubtaskText, deleteTaskText } from '../core/domain/confirm-text'
 import { shortDateLabel } from '../core/domain/date-label'
 import { addDays, dayDate, dayKey, dayLabel, pastDays, type DayKey } from '../core/domain/day'
 import { alertMessage, dueAlertTasks, msUntilNextHour } from '../core/domain/hour-alert'
 import type { Note } from '../core/domain/note'
 import {
+  isDockSide,
+  isHourFormat,
+  isTextSize,
+  type DockSide,
+  type HourFormat,
+  type TextSize
+} from '../core/domain/window-prefs'
+import {
   dayNote,
+  doneInDays,
   isDayNoteCollapsed,
+  justCompleted,
   progress,
   tasksOf,
   templateGroups
 } from '../core/domain/note-operations'
 import { IpcNoteRepository } from './infrastructure/ipc-note-repository'
-import { createAbout } from './ui/about'
 import { createCarryOver } from './ui/carry-over'
 import { createConfirm } from './ui/confirm'
 import { createDayNotes } from './ui/day-notes'
 import { el } from './ui/dom'
 import { createFooter } from './ui/footer'
 import { createHeader } from './ui/header'
-import { playAlert } from './ui/alert-sound'
+import { playAlert, playTick, setAlertVolume } from './ui/alert-sound'
 import { createProgress, deleteAllText } from './ui/progress'
 import { createResizeHandles } from './ui/resize-handles'
+import { createSettings } from './ui/settings'
+import { createThemeController } from './ui/theme'
 import { createTaskList } from './ui/task-list'
 import { createTemplateList, type TemplateTaskHandlers } from './ui/template-list'
 
@@ -50,6 +62,12 @@ const store = new NoteStore({
 let pinned = false
 let alwaysOnTop = false
 let hourAlerts = false
+/** "Preguntar antes de borrar" (SPEC 17). */
+let confirmDelete = false
+/** "Sonido al marcar" (SPEC 17). */
+let checkSound = false
+/** "Celebración" (SPEC 17): encendida por defecto. */
+let celebrate = true
 let collapsed = false
 let closing = false
 
@@ -69,6 +87,30 @@ function applyDocked(docked: boolean): void {
 
 // Antes del primer cuadro: el main pasa `?docked=1` si la ventana nace anclada.
 applyDocked(new URLSearchParams(location.search).get('docked') === '1')
+/** Lado de anclaje (SPEC 17): `data-dock-side` en la raíz da los márgenes de la anclada. */
+function applyDockSide(side: DockSide): void {
+  document.documentElement.dataset.dockSide = side
+}
+const sideFromUrl = new URLSearchParams(location.search).get('dockSide')
+applyDockSide(isDockSide(sideFromUrl) ? sideFromUrl : 'right')
+// Tema (SPEC 17): también antes del primer cuadro, con `?theme=`.
+const theme = createThemeController()
+
+/** Tamaño de texto del contenido (SPEC 17): `data-text-size` en la raíz; Normal = sin atributo. */
+function applyTextSize(size: TextSize): void {
+  if (size === 'normal') delete document.documentElement.dataset.textSize
+  else document.documentElement.dataset.textSize = size
+}
+const sizeFromUrl = new URLSearchParams(location.search).get('textSize')
+let textSize: TextSize = isTextSize(sizeFromUrl) ? sizeFromUrl : 'normal'
+applyTextSize(textSize)
+// Formato de hora (SPEC 17): `data-hour-format` en la raíz (ancho de los campos de hora en 12 h).
+const formatFromUrl = new URLSearchParams(location.search).get('hourFormat')
+let hourFormat: HourFormat = isHourFormat(formatFromUrl) ? formatFromUrl : '24h'
+function applyHourFormat(format: HourFormat): void {
+  document.documentElement.dataset.hourFormat = format
+}
+applyHourFormat(hourFormat)
 window.stickyApi.onDockedChange(applyDocked)
 
 function applyCollapsed(): void {
@@ -113,9 +155,9 @@ const header = createHeader({
       .filter((day) => day !== yesterday)
       .map((day) => ({ day, label: dayLabel(day, todayKey) }))
   },
-  // Colapsado, el menú del engranaje se recortaría: primero se expande.
+  // Colapsado, el panel de Configuración se recortaría: primero se expande.
   beforeOpenSettings: () => (collapsed ? setCollapsed(false) : Promise.resolve()),
-  onOpenAbout: () => about.open(),
+  onOpenSettings: () => settings.open(),
   // Colapsada la fila de días se oculta. Solo en Plantillas hay "+" (crea un grupo).
   onNewGroup: () => templateList.openNewGroup(),
   onToggleAlwaysOnTop: () => {
@@ -130,33 +172,135 @@ const header = createHeader({
   },
   onToggleCollapse: () => void setCollapsed(!collapsed),
   onMinimizeToTaskbar: () => window.stickyApi.minimize(),
-  onClose: () => {
-    if (closing) return
-    closing = true
-    // Guarda los cambios pendientes y recién entonces sale de la app.
-    store
-      .flush()
-      .catch(logWindowError('guardar antes de cerrar'))
-      .finally(() => void window.stickyApi.close())
+  onClose: () => closeApp()
+})
+
+/** Guarda los cambios pendientes y recién entonces sale de la app (× o "Salir" de la bandeja). */
+function closeApp(): void {
+  if (closing) return
+  closing = true
+  store
+    .flush()
+    .catch(logWindowError('guardar antes de cerrar'))
+    .finally(() => void window.stickyApi.close())
+}
+window.stickyApi.onRequestQuit(closeApp)
+// Panel de Configuración (SPEC 17): al cerrarse, el foco vuelve al engranaje.
+const settings = createSettings({
+  onOpenLink: (key) => window.stickyApi.openLink(key),
+  onClose: () => header.focusSettings(),
+  onConfirmDeleteChange: (on) => {
+    confirmDelete = on
+    window.stickyApi
+      .setConfirmDelete(on)
+      .catch(logWindowError('guardar "Preguntar antes de borrar"'))
+  },
+  onHourAlertsChange: (on) => changeHourAlerts(on),
+  // Bandeja del sistema (SPEC 17): main pone el icono y saca la nota de la barra de tareas.
+  onTrayModeChange: (on) =>
+    window.stickyApi.setTrayMode(on).catch(logWindowError('guardar "Bandeja del sistema"')),
+  // Lado de anclaje (SPEC 17): primero los márgenes aquí, luego main mueve la ventana.
+  onDockSideChange: (side) => {
+    applyDockSide(side)
+    window.stickyApi.setDockSide(side).catch(logWindowError('guardar el lado de anclaje'))
+  },
+  onCelebrateChange: (on) => {
+    celebrate = on
+    window.stickyApi.setCelebrate(on).catch(logWindowError('guardar "Celebración"'))
+  },
+  // Sonido al marcar (SPEC 17): al encenderlo suena una vez de prueba.
+  onCheckSoundChange: (on) => {
+    checkSound = on
+    window.stickyApi.setCheckSound(on).catch(logWindowError('guardar "Sonido al marcar"'))
+    if (on) playTick()
+  },
+  // Iniciar con Windows (SPEC 17): el main lo guarda y lo registra (solo con la app instalada).
+  onLaunchAtLoginChange: (on) =>
+    window.stickyApi.setLaunchAtLogin(on).catch(logWindowError('guardar "Iniciar con Windows"')),
+  // Exportar notas (SPEC 17): primero se guardan los cambios pendientes del renderer.
+  onExportNotes: async () => {
+    await store.flush()
+    return window.stickyApi.exportNotes()
+  },
+  onOpenDataFolder: () => window.stickyApi.openDataFolder(),
+  // Tamaño de texto (SPEC 17): se aplica al instante y se guarda.
+  onTextSizeChange: (size) => {
+    textSize = size
+    applyTextSize(size)
+    window.stickyApi.setTextSize(size).catch(logWindowError('guardar el tamaño de texto'))
+  },
+  // Formato de hora (SPEC 17): redibuja todas las horas visibles y se guarda.
+  onHourFormatChange: (format) => {
+    hourFormat = format
+    applyHourFormat(format)
+    render(store.getNote())
+    window.stickyApi.setHourFormat(format).catch(logWindowError('guardar el formato de hora'))
+  },
+  // Volumen del aviso (SPEC 17): se usa ya, se guarda y suena la prueba con el volumen nuevo.
+  onAlertVolumeChange: (percent) => {
+    setAlertVolume(percent)
+    window.stickyApi.setAlertVolume(percent).catch(logWindowError('guardar el volumen del aviso'))
+    playAlert()
+  },
+  // Opacidad (SPEC 17): main la aplica a la ventana y la guarda en cada paso.
+  onOpacityChange: (percent) => window.stickyApi.setOpacity(percent),
+  // Apariencia (SPEC 17): se pinta al instante y se guarda.
+  onThemeChange: (id) => {
+    theme.set(id)
+    window.stickyApi.setTheme(id).catch(logWindowError('guardar el tema'))
   }
 })
-const about = createAbout({ onOpenLink: (key) => window.stickyApi.openLink(key) })
+settings.setTheme(theme.current())
+settings.setTextSize(textSize)
+settings.setHourFormat(hourFormat)
 // Botones de formato (SPEC 13): solo actúan sobre el bloc de notas del día.
 const footer = createFooter({ onFormat: (format) => dayNotes.applyFormat(format) })
-// Confirmación de borrado dentro de la nota (grupo de plantillas y "Borrar todas").
+// Confirmación de borrado dentro de la nota (grupo de plantillas y "Borrar todas" siempre; tarea,
+// subtarea y nota del día con "Preguntar antes de borrar", SPEC 17).
 const confirmBox = createConfirm()
+
+/** Aviso por hora (SPEC 11), solo desde la Configuración (SPEC 17). */
+function changeHourAlerts(on: boolean): void {
+  hourAlerts = on
+  settings.setHourAlerts(on)
+  window.stickyApi.setHourAlerts(on).catch(logWindowError('guardar el aviso por hora'))
+  // Vista previa: al encender suena el mp3 una vez (sin toast).
+  if (on) playAlert()
+}
+
+/** Borrado suelto (SPEC 17): pregunta solo con "Preguntar antes de borrar" encendido. */
+/**
+ * Marcar y desmarcar (check, "Marcar todas"), SPEC 17: si la acción marcó algo como hecho y el
+ * "Sonido al marcar" está encendido, suena el tic una vez; si completó el día activo y la
+ * "Celebración" está encendida, el anillo lo celebra.
+ */
+function withCheckFeedback(action: () => unknown): void {
+  const day = view.kind === 'day' ? view.day : null
+  const before = store.getNote()
+  action()
+  const after = store.getNote()
+  if (checkSound && doneInDays(after) > doneInDays(before)) playTick()
+  if (
+    celebrate &&
+    day !== null &&
+    justCompleted(progress(tasksOf(before, day)), progress(tasksOf(after, day)))
+  ) {
+    progressView.celebrate()
+  }
+}
+
+function deleteMaybeConfirm(text: string, opener: HTMLElement, onConfirm: () => void): void {
+  if (confirmDelete) confirmBox.ask(text, opener, onConfirm)
+  else onConfirm()
+}
 const progressView = createProgress({
   // "+" y "Notas del día" junto al anillo (SPEC 13); el bloque solo se ve en los días.
   onNewTask: () => taskList.openAddRow(),
   onOpenNotes: () => dayNotes.open(),
   onSetAllDone: (done) => {
-    if (view.kind === 'day') store.setAllDone(view.day, done)
-  },
-  onToggleAlerts: (on) => {
-    hourAlerts = on
-    window.stickyApi.setHourAlerts(on).catch(logWindowError('guardar el aviso por hora'))
-    // Vista previa: al encender suena el mp3 una vez (sin toast).
-    if (on) playAlert()
+    if (view.kind !== 'day') return
+    const day = view.day
+    withCheckFeedback(() => store.setAllDone(day, done))
   },
   // "Borrar todas" (SPEC 12): todas las tareas del día activo y su nota (SPEC 13), tras confirmar.
   onDeleteAll: (opener) => {
@@ -174,15 +318,21 @@ const progressView = createProgress({
 /** Acciones por id de una lista de tareas: valen igual para un día que para un grupo. */
 const taskHandlers: TemplateTaskHandlers = {
   currentHour: () => clock.now().getHours(),
+  hourFormat: () => hourFormat,
   onSetTaskHour: (taskId, hour) => store.setTaskHour(taskId, hour),
-  onToggleTask: (id) => store.toggleTask(id),
+  onToggleTask: (id) => withCheckFeedback(() => store.toggleTask(id)),
   onAddSubtask: (taskId, text) => store.addSubtask(taskId, text),
-  onToggleSubtask: (taskId, subtaskId) => store.toggleSubtask(taskId, subtaskId),
+  onToggleSubtask: (taskId, subtaskId) =>
+    withCheckFeedback(() => store.toggleSubtask(taskId, subtaskId)),
   onToggleSubtasksCollapsed: (taskId) => store.toggleSubtasksCollapsed(taskId),
   onEditTask: (taskId, text) => store.editTask(taskId, text),
   onEditSubtask: (taskId, subtaskId, text) => store.editSubtask(taskId, subtaskId, text),
-  onDeleteTask: (taskId) => store.deleteTask(taskId),
-  onDeleteSubtask: (taskId, subtaskId) => store.deleteSubtask(taskId, subtaskId),
+  onDeleteTask: (taskId, text, opener) =>
+    deleteMaybeConfirm(deleteTaskText(text), opener, () => store.deleteTask(taskId)),
+  onDeleteSubtask: (taskId, subtaskId, text, opener) =>
+    deleteMaybeConfirm(deleteSubtaskText(text), opener, () =>
+      store.deleteSubtask(taskId, subtaskId)
+    ),
   onMoveTask: (taskId, toIndex) => store.moveTask(taskId, toIndex),
   onMoveSubtask: (taskId, subtaskId, toIndex) => store.moveSubtask(taskId, subtaskId, toIndex),
   onMoveSubtaskToTask: (fromTaskId, subtaskId, toTaskId, toIndex) =>
@@ -221,6 +371,8 @@ const carryOver = createCarryOver({ onCarryOver: () => store.carryOver() })
 const dayNotes = createDayNotes({
   onChange: (day, html) => store.setDayNote(day, html),
   onCollapsedChange: (day, collapsed) => store.setDayNoteCollapsed(day, collapsed),
+  confirmDelete: (day, opener, onConfirm) =>
+    deleteMaybeConfirm(deleteDayNoteText(day, today()), opener, onConfirm),
   onFocusChange: (focused) => footer.setFormatEnabled(focused),
   onFormatState: (state) => footer.setFormatState(state)
 })
@@ -242,7 +394,7 @@ note.append(
   templateList.element,
   footer.element,
   ...resizeHandles.elements,
-  about.element,
+  settings.element,
   confirmBox.element
 )
 document.getElementById('app')!.append(note)
@@ -330,7 +482,7 @@ function onHourAlert(expectedHour: number): void {
     const due = dueAlertTasks(store.getNote(), today(), expectedHour)
     if (due.length > 0) {
       playAlert()
-      window.stickyApi.notifyAlert(alertMessage(expectedHour, due))
+      window.stickyApi.notifyAlert(alertMessage(expectedHour, due, hourFormat))
     }
   }
   scheduleHourAlert()
@@ -359,7 +511,30 @@ window.stickyApi
     alwaysOnTop = prefs.alwaysOnTop
     header.setAlwaysOnTop(alwaysOnTop)
     hourAlerts = prefs.hourAlerts
-    progressView.setAlertsOn(hourAlerts)
+    confirmDelete = prefs.confirmDelete ?? false
+    settings.setConfirmDelete(confirmDelete)
+    settings.setHourAlerts(hourAlerts)
+    settings.setLaunchAtLogin(prefs.launchAtLogin ?? prefs.pinned)
+    checkSound = prefs.checkSound ?? false
+    settings.setCheckSound(checkSound)
+    celebrate = prefs.celebrate ?? true
+    settings.setCelebrate(celebrate)
+    settings.setTrayMode(prefs.trayMode ?? false)
+    applyDockSide(prefs.dockSide ?? 'right')
+    settings.setDockSide(prefs.dockSide ?? 'right')
+    if (prefs.theme && prefs.theme !== theme.current()) theme.set(prefs.theme)
+    settings.setTheme(theme.current())
+    textSize = prefs.textSize ?? 'normal'
+    applyTextSize(textSize)
+    settings.setTextSize(textSize)
+    // Ya llegó en `?hourFormat=`; por si acaso, el guardado manda (la clave de cada fila
+    // incluye el formato: el siguiente render la redibuja).
+    hourFormat = prefs.hourFormat ?? '24h'
+    applyHourFormat(hourFormat)
+    settings.setHourFormat(hourFormat)
+    settings.setOpacity(prefs.opacity ?? 100)
+    setAlertVolume(prefs.alertVolume ?? 100)
+    settings.setAlertVolume(prefs.alertVolume ?? 100)
     applyDocked(prefs.docked)
     applyPinned()
     applyCollapsed()

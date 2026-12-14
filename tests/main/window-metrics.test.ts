@@ -9,6 +9,7 @@ import {
   MIN_NOTE_WIDTH,
   WINDOW_WIDTH,
   dockedBounds,
+  dockedMargin,
   fitFreeBounds,
   freeResizeLimits,
   freeWidthLimits,
@@ -164,6 +165,17 @@ describe('dockedBounds', () => {
 
   it('colapsada, la cabecera queda arriba del área útil', () => {
     expect(dockedBounds(area, true)).toEqual({ x: 2832, y: 0, width: 368, height: 48 })
+  })
+
+  it('a la izquierda (SPEC 17): toca el borde izquierdo, margen de sombra a la derecha', () => {
+    expect(dockedMargin('left')).toEqual({ top: 0, right: 60, bottom: 0, left: 0 })
+    expect(dockedBounds(area, false, 'left')).toEqual({ x: 1920, y: 0, width: 368, height: 984 })
+    expect(dockedBounds(area, true, 'left')).toEqual({ x: 1920, y: 0, width: 368, height: 48 })
+  })
+
+  it('a la derecha es lo de siempre', () => {
+    expect(dockedMargin('right')).toEqual(DOCKED_MARGIN)
+    expect(dockedBounds(area, false, 'right')).toEqual(dockedBounds(area, false))
   })
 
   it('ancho = nota anclada 308 + margen izquierdo, colapsada o no', () => {

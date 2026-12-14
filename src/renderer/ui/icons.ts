@@ -15,6 +15,34 @@ export const icons = {
     ),
   chevronDown: (size = 12): string => svg(size, 2.5, '<path d="m6 9 6 6 6-6"></path>'),
   chevronUp: (size = 12): string => svg(size, 2.5, '<path d="m18 15-6-6-6 6"></path>'),
+  chevronRight: (size = 12): string => svg(size, 2.5, '<path d="m9 18 6-6-6-6"></path>'),
+  // Lucide `arrow-left` (atrás del panel de Configuración, SPEC 17).
+  arrowLeft: (size = 15): string =>
+    svg(size, 2, '<path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path>'),
+  // Lucide `arrow-right` (lado de anclaje, SPEC 17).
+  arrowRight: (size = 15): string =>
+    svg(size, 2, '<path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>'),
+  // Lucide `download` (Exportar notas, SPEC 17).
+  download: (size = 13): string =>
+    svg(
+      size,
+      2,
+      '<path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path>'
+    ),
+  // Lucide `folder-open` (Abrir carpeta de datos, SPEC 17).
+  folder: (size = 13): string =>
+    svg(
+      size,
+      2,
+      '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"></path>'
+    ),
+  // Lucide `external-link` (enlaces que abren fuera de la app, SPEC 17).
+  externalLink: (size = 13): string =>
+    svg(
+      size,
+      2,
+      '<path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>'
+    ),
   checkCheck: (size = 14): string =>
     svg(size, 2.5, '<path d="M18 6 7 17l-5-5"></path><path d="m22 10-7.5 7.5L13 16"></path>'),
   bell: (size = 14): string =>
@@ -23,6 +51,64 @@ export const icons = {
       2,
       '<path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>'
     ),
+  // Lucide `sparkles` (Novedades, SPEC 17).
+  sparkles: (size = 14): string =>
+    svg(
+      size,
+      2,
+      '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path>'
+    ),
+  // Lucide `shield` (Privacidad, SPEC 17).
+  shield: (size = 14): string =>
+    svg(
+      size,
+      2,
+      '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>'
+    ),
+  // Lucide `scale` (Licencia, SPEC 17).
+  scale: (size = 14): string =>
+    svg(
+      size,
+      2,
+      '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path>'
+    ),
+  // Lucide `github` (GitHub, SPEC 17).
+  github: (size = 14): string =>
+    svg(
+      size,
+      2,
+      '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path>'
+    ),
+  // Lucide `code` (Código del proyecto, SPEC 17).
+  code: (size = 14): string =>
+    svg(size, 2, '<path d="m16 18 6-6-6-6"></path><path d="m8 6-6 6 6 6"></path>'),
+  // Lucide `volume-2` (Sonido al marcar, SPEC 17).
+  volume: (size = 15): string =>
+    svg(
+      size,
+      2,
+      '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path>'
+    ),
+  // Lucide `party-popper` (Celebración, SPEC 17).
+  party: (size = 15): string =>
+    svg(
+      size,
+      2,
+      '<path d="M5.8 11.3 2 22l10.7-3.79"></path><path d="M4 3h.01"></path><path d="M22 8h.01"></path><path d="M15 2h.01"></path><path d="M22 20h.01"></path><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"></path><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17"></path><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"></path><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"></path>'
+    ),
+  // Lucide `panel-bottom` con una marca en la barra (Bandeja del sistema, SPEC 17).
+  tray: (size = 15): string =>
+    svg(
+      size,
+      2,
+      '<rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 15h18"></path><path d="M15 18h2"></path>'
+    ),
+  // Lucide `clock` (Formato de hora, SPEC 17).
+  clock: (size = 14): string =>
+    svg(size, 2, '<circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path>'),
+  // Lucide `power` (Iniciar con Windows, SPEC 17).
+  power: (size = 15): string =>
+    svg(size, 2, '<path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path>'),
   check: (size = 12): string => svg(size, 3, '<path d="M20 6 9 17l-5-5"></path>'),
   trash: (size = 14): string =>
     svg(
