@@ -95,16 +95,17 @@ const EXPORT_MESSAGE_MS = 3000
 
 /** Funciones de la app (antes en el overlay "Acerca de"), en el desplegable "Novedades". */
 const FEATURES = [
-  'Cada día tiene sus tareas: Ayer, Hoy, Mañana e historial de los últimos días.',
+  'Cada día tiene sus tareas: Mañana, Hoy, Ayer e historial de los últimos días.',
   'Cada día empieza limpio; con un clic traes las tareas de ayer, sin marcar.',
   'Ordena tareas y subtareas arrastrándolas.',
-  'Cada día tiene un bloc de notas con negrita, cursiva, subrayado, tachado y viñetas.',
+  'Cada día tiene un bloc de notas con negrita, cursiva, subrayado, tachado y viñetas; se contrae a una línea.',
   'Guarda grupos de tareas en Plantillas y cópialos a Hoy con un clic.',
   'Aviso por hora: suena y muestra una notificación cuando llega la hora de una tarea pendiente.',
-  'Fija la nota para anclarla al borde derecho de la pantalla.',
+  'Fija la nota para anclarla, a todo el alto, al borde derecho o izquierdo de la pantalla de más a la izquierda.',
+  '12 temas, tamaño de texto, formato 12 h o 24 h, opacidad y volumen del aviso.',
+  'Inicio con Windows, bandeja del sistema y exportar tus notas a un archivo.',
   'Todo se guarda automáticamente y solo en este equipo: sin cuenta, sin nube y sin internet.',
-  'Se conservan los últimos 5 días; los anteriores se borran.',
-  'Configuración: preguntar antes de borrar, tamaño de texto, inicio con Windows y 12 temas.'
+  'Se conservan los últimos 5 días; los anteriores se borran.'
 ]
 
 /** Ventana "Qué es My Sticky Notes" al pulsar la app arriba del panel. */
