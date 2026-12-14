@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { EXTERNAL_LINKS, externalLinkUrl, isExternalLinkKey } from '../../src/main/external-links'
 
 describe('enlaces externos', () => {
-  it('lista fija: correo, perfil y repo', () => {
+  it('lista fija: correo, perfil, repo y licencia', () => {
     expect(EXTERNAL_LINKS).toEqual({
       email: 'mailto:saulolo@gmail.com',
       github: 'https://github.com/saulolo',
-      repo: 'https://github.com/saulolo/my-sticky-notes-frontend'
+      repo: 'https://github.com/saulolo/my-sticky-notes-frontend',
+      license: 'https://github.com/saulolo/my-sticky-notes-frontend/blob/main/LICENSE'
     })
   })
 
-  it.each(['email', 'github', 'repo'] as const)('la clave %s abre su URL', (key) => {
+  it.each(['email', 'github', 'repo', 'license'] as const)('la clave %s abre su URL', (key) => {
     expect(isExternalLinkKey(key)).toBe(true)
     expect(externalLinkUrl(key)).toBe(EXTERNAL_LINKS[key])
   })

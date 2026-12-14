@@ -1,4 +1,4 @@
-import { readFile, rename, writeFile } from 'node:fs/promises'
+import { copyFile, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { DayKey } from '../core/domain/day'
 import { createEmptyNote, type Note } from '../core/domain/note'
@@ -82,6 +82,25 @@ export class JsonNoteRepository {
     return this.queue
   }
 
+  /**
+   * "Exportar notas" (SPEC 17): copia exacta de `note.json` en `destination`, tras las escrituras
+   * pendientes. Si el archivo aún no existe (nada guardado todavía), escribe lo mismo que se
+   * guardaría.
+   */
+  async exportTo(destination: string): Promise<void> {
+    await this.flush()
+    try {
+      await copyFile(this.filePath, destination)
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+      await writeFile(destination, this.serialize(), 'utf8')
+    }
+  }
+
+  private serialize(): string {
+    return JSON.stringify(this.current, null, 2)
+  }
+
   private async backupCorrupt(): Promise<void> {
     const stamp = this.now().toISOString().replace(/[:.]/g, '-')
     await rename(this.filePath, join(dirname(this.filePath), `note.corrupt-${stamp}.json`))
@@ -97,7 +116,7 @@ export class JsonNoteRepository {
 
   private async write(): Promise<void> {
     const tmp = `${this.filePath}.tmp`
-    await writeFile(tmp, JSON.stringify(this.current, null, 2), 'utf8')
+    await writeFile(tmp, this.serialize(), 'utf8')
     await rename(tmp, this.filePath)
   }
 }

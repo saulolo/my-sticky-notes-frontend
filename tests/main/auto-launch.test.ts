@@ -47,12 +47,12 @@ describe('canRegisterAutoLaunch', () => {
 
 describe('syncAutoLaunch', () => {
   it.each([true, false])(
-    'pinned = %s registra openAtLogin igual, con el .exe sin argumentos y con nombre',
-    (pinned) => {
+    'launchAtLogin = %s registra openAtLogin igual, con el .exe sin argumentos y con nombre',
+    (launchAtLogin) => {
       const app = fakeApp()
-      syncAutoLaunch(app, pinned, installed)
+      syncAutoLaunch(app, launchAtLogin, installed)
       expect(app.setLoginItemSettings).toHaveBeenCalledWith({
-        openAtLogin: pinned,
+        openAtLogin: launchAtLogin,
         path: EXEC,
         args: [],
         name: LOGIN_ITEM_NAME
@@ -63,6 +63,12 @@ describe('syncAutoLaunch', () => {
   it('sin empaquetar no toca el registro', () => {
     const app = fakeApp()
     syncAutoLaunch(app, true, { ...installed, isPackaged: false })
+    expect(app.setLoginItemSettings).not.toHaveBeenCalled()
+  })
+
+  it('con ELECTRON_RENDERER_URL (dev) no toca el registro', () => {
+    const app = fakeApp()
+    syncAutoLaunch(app, true, { ...installed, env: { ELECTRON_RENDERER_URL: 'http://localhost' } })
     expect(app.setLoginItemSettings).not.toHaveBeenCalled()
   })
 

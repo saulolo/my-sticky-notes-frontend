@@ -1,3 +1,13 @@
+/* Fuente pixel del tema Arcade (SPEC 17), empaquetada: licencia OFL en assets/fonts. Solo se
+   descarga del disco si algún texto la usa. */
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/press-start-2p-latin-400-normal.woff2') format('woff2');
+}
+
 html,
 body {
   height: 100%;
@@ -115,7 +125,7 @@ body {
 }
 .ib.close:hover {
   background: var(--bg-close-hover);
-  color: #fff;
+  color: var(--text-on-danger);
 }
 .tb {
   width: 34px;
@@ -192,7 +202,7 @@ body {
   border-radius: 7px;
   background: transparent;
   color: var(--text-muted);
-  font: 500 12px/16px var(--font);
+  font: 500 12px/16px var(--font-display);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -226,8 +236,7 @@ body {
   justify-self: end;
   display: flex;
 }
-.history-menu,
-.settings-menu {
+.history-menu {
   position: absolute;
   top: calc(100% + 6px);
   /* Se abre hacia la izquierda: el botón está a la derecha de la nota. */
@@ -242,27 +251,17 @@ body {
   border: 1px solid var(--border-note);
   border-radius: 10px;
   background: var(--bg-footer);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-popover);
   -webkit-app-region: no-drag;
 }
-.history-menu[hidden],
-.settings-menu[hidden] {
+.history-menu[hidden] {
   display: none;
-}
-/* Engranaje: a la izquierda de la fila superior; su menú se abre hacia la derecha. */
-.settings-wrap {
-  position: relative;
-  flex: none;
-  display: flex;
-}
-.settings-menu {
-  right: auto;
-  left: 0;
 }
 /* Fecha corta del día activo junto al engranaje. Texto: se puede arrastrar la ventana desde ella. */
 .header-date {
   flex: none;
   margin-left: 2px;
+  font-family: var(--font-display);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -337,6 +336,65 @@ body {
   flex: none;
   transform: rotate(-90deg);
 }
+/* Celebración (SPEC 17): pulso del anillo con brillo del acento y partículas que salen de él. */
+.progress-ring-wrap.is-celebrating .progress-ring {
+  animation: ring-pulse 700ms ease-out;
+}
+@keyframes ring-pulse {
+  0% {
+    transform: rotate(-90deg) scale(1);
+    filter: drop-shadow(0 0 0 var(--accent));
+  }
+  35% {
+    transform: rotate(-90deg) scale(1.18);
+    filter: drop-shadow(0 0 6px var(--accent));
+  }
+  100% {
+    transform: rotate(-90deg) scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.confetti-piece {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  animation: confetti-burst 900ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.confetti-piece.is-square {
+  border-radius: 1px;
+}
+.confetti-piece.is-alt {
+  background: var(--text-primary);
+}
+@keyframes confetti-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(0) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(calc(-1 * var(--distance))) scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
 .progress-ring circle {
   fill: none;
   stroke-width: 3;
@@ -356,18 +414,12 @@ body {
   gap: 2px;
   margin-left: 8px;
 }
-/* Acciones a la derecha (SPEC 13): marcar todas, borrar todas, divisor y aviso por hora. */
+/* Acciones a la derecha (SPEC 13): marcar todas y borrar todas. */
 .progress-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 4px;
-}
-.progress-divider {
-  margin: 0 4px;
-}
-.progress-divider[hidden] {
-  display: none;
 }
 .progress-all[hidden] {
   display: none;
@@ -394,14 +446,8 @@ body {
 .progress-count.is-complete {
   color: var(--accent);
 }
-/* Aviso por hora (SPEC 11): campana + switch píldora, alineados a la derecha del renglón. */
-.alert-toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-muted);
-}
-.alert-switch {
+/* Interruptor píldora (SPEC 17): el de los ajustes de General. */
+.switch-pill {
   position: relative;
   flex: none;
   width: 28px;
@@ -409,11 +455,11 @@ body {
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: #5a5a60;
+  background: var(--bg-switch-off);
   cursor: pointer;
   transition: background 150ms ease;
 }
-.alert-switch::after {
+.switch-pill::after {
   content: '';
   position: absolute;
   top: 2px;
@@ -421,18 +467,14 @@ body {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--switch-knob);
   transition: transform 150ms ease;
 }
-.alert-switch[aria-checked='true'] {
+[aria-checked='true'] > .switch-pill {
   background: var(--accent);
 }
-.alert-switch[aria-checked='true']::after {
+[aria-checked='true'] > .switch-pill::after {
   transform: translateX(12px);
-}
-.alert-switch:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 .progress-track {
   margin: 0 18px 8px;
@@ -459,7 +501,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--bg-overlay);
   border-radius: inherit;
 }
 .confirm-overlay[hidden] {
@@ -473,7 +515,7 @@ body {
   border: 1px solid var(--border-note);
   border-radius: 12px;
   background: var(--bg-footer);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-popover);
 }
 .confirm-text {
   margin: 0 0 14px;
@@ -503,10 +545,10 @@ body {
 .confirm-actions .confirm-delete {
   border-color: var(--bg-close-hover);
   background: var(--bg-close-hover);
-  color: #fff;
+  color: var(--text-on-danger);
 }
 .confirm-actions .confirm-delete:hover {
-  background: color-mix(in srgb, var(--bg-close-hover) 85%, #fff);
+  background: var(--bg-danger-hover);
 }
 .confirm-actions button:focus-visible {
   outline: 2px solid var(--accent);
@@ -541,7 +583,7 @@ body {
   border-radius: 10px;
   background: var(--bg-note);
   box-shadow:
-    0 8px 22px rgba(0, 0, 0, 0.5),
+    var(--shadow-drag),
     0 0 0 1px var(--accent);
 }
 .tpl-group + .tpl-group {
@@ -561,7 +603,7 @@ body {
 }
 .tpl-head:hover {
   background: var(--bg-row-hover);
-  --row-actions-bg: color-mix(in srgb, var(--bg-note) 96.5%, #fff);
+  --row-actions-bg: var(--bg-row-actions-hover);
 }
 /* Título y acciones flotantes: las acciones tapan el final del nombre, no "Copiar a Hoy". */
 .tpl-main {
@@ -736,7 +778,7 @@ body {
   border-radius: 10px;
   background: var(--bg-note);
   box-shadow:
-    0 8px 22px rgba(0, 0, 0, 0.5),
+    var(--shadow-drag),
     0 0 0 1px var(--accent);
 }
 
@@ -751,7 +793,7 @@ body {
   border-radius: 8px;
   background: var(--bg-note);
   box-shadow:
-    0 6px 16px rgba(0, 0, 0, 0.5),
+    var(--shadow-drag-sm),
     0 0 0 1px var(--accent);
 }
 
@@ -860,9 +902,9 @@ body {
   bottom: -1px;
   width: 16px;
   height: 16px;
-  background: linear-gradient(to top left, var(--bg-note) 50%, #48484d 50%);
+  background: linear-gradient(to top left, var(--bg-note) 50%, var(--bg-note-fold) 50%);
   border-top-left-radius: 3px;
-  box-shadow: -1px -1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-fold);
   pointer-events: none;
 }
 .day-notes {
@@ -873,7 +915,7 @@ body {
   max-height: calc(8 * 1.5em);
   overflow-y: auto;
   color: var(--text-body);
-  font-size: 13px;
+  font-size: calc(13px + var(--text-delta));
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -920,7 +962,7 @@ body {
   background: none;
   color: var(--text-body);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px + var(--text-delta));
   line-height: 1.5;
   text-align: left;
   white-space: nowrap;
@@ -984,12 +1026,12 @@ body {
   cursor: pointer;
 }
 .task-row.has-subtasks:not(:has(input)):hover {
-  --row-actions-bg: color-mix(in srgb, var(--bg-note) 90%, #fff);
-  background: rgba(255, 255, 255, 0.1);
+  --row-actions-bg: var(--bg-row-actions-lift);
+  background: var(--bg-lift);
   transform: translateY(-1px);
   box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.35),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    var(--shadow-lift),
+    inset 0 0 0 1px var(--border-lift);
 }
 .task-row.has-subtasks:not(:has(input)):hover:active {
   transform: translateY(0);
@@ -1007,7 +1049,7 @@ body {
   border: 1.5px solid var(--border-check);
   border-radius: 6px;
   background: transparent;
-  color: var(--text-check-mark);
+  color: var(--text-on-accent);
   cursor: pointer;
   transition:
     background 0.15s ease,
@@ -1032,7 +1074,7 @@ body {
 }
 .txt.is-done {
   text-decoration: line-through;
-  text-decoration-color: rgba(228, 228, 231, 0.6);
+  text-decoration-color: var(--text-done-line);
   opacity: 0.5;
 }
 .time {
@@ -1049,6 +1091,14 @@ body {
 }
 .task-row > .time {
   cursor: text;
+}
+/* 12 h (SPEC 17): `2 p. m.` en una línea; los campos de hora caben `12 p. m.`. */
+.time {
+  white-space: nowrap;
+}
+:root[data-hour-format='12h'] .hour-edit,
+:root[data-hour-format='12h'] .hour-in {
+  width: 50px;
 }
 /* Input que reemplaza a la etiqueta de hora (doble clic). */
 .hour-edit {
@@ -1068,8 +1118,8 @@ body {
 .task-text {
   flex: 1;
   min-width: 0;
-  font-size: 13.5px;
-  line-height: 20px;
+  font-size: calc(13.5px + var(--text-delta));
+  line-height: calc(20px + var(--text-delta));
   overflow-wrap: anywhere;
 }
 
@@ -1083,7 +1133,7 @@ body {
   padding: 0 8px 0 6px;
   border: 0;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.06);
+  background-color: var(--bg-chip);
   background-image: linear-gradient(
     color-mix(in srgb, var(--accent) 22%, transparent),
     color-mix(in srgb, var(--accent) 22%, transparent)
@@ -1091,7 +1141,7 @@ body {
   background-repeat: no-repeat;
   background-position: left center;
   background-size: var(--sub-progress, 0%) 100%;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px var(--border-chip);
   color: var(--text-muted);
   font: 500 11px/16px var(--font);
   font-variant-numeric: tabular-nums;
@@ -1103,7 +1153,7 @@ body {
     color 0.15s ease;
 }
 .sub-toggle:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: var(--bg-chip-hover);
   color: var(--text-primary);
 }
 /* Todas hechas: el chip entero en acento. */
@@ -1153,7 +1203,7 @@ body {
   --row-actions-bg: var(--bg-note);
 }
 .row:hover {
-  --row-actions-bg: color-mix(in srgb, var(--bg-note) 96.5%, #fff);
+  --row-actions-bg: var(--bg-row-actions-hover);
 }
 
 /* Botón contraer/expandir de la fila padre: chevron abajo (contraídas) que gira a arriba (visibles). */
@@ -1197,7 +1247,7 @@ body {
   border-radius: 6px;
   background: var(--bg-track);
   font-family: var(--font);
-  line-height: 20px;
+  line-height: calc(20px + var(--text-delta));
 }
 .edit-in.task-text {
   font-weight: 400;
@@ -1235,8 +1285,8 @@ body {
 .sub-text {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: calc(13px + var(--text-delta));
+  line-height: calc(20px + var(--text-delta));
   color: var(--text-subtask);
   overflow-wrap: anywhere;
 }
@@ -1246,7 +1296,7 @@ body {
   border: 0;
   outline: 0;
   background: transparent;
-  font: 400 13px/20px var(--font);
+  font: 400 calc(13px + var(--text-delta)) / calc(20px + var(--text-delta)) var(--font);
   color: var(--text-subtask);
 }
 .sub-in::placeholder {
@@ -1299,7 +1349,7 @@ body {
   border: 0;
   outline: 0;
   background: transparent;
-  font: 400 13.5px/20px var(--font);
+  font: 400 calc(13.5px + var(--text-delta)) / calc(20px + var(--text-delta)) var(--font);
   color: var(--text-body);
 }
 .add-in::placeholder {
@@ -1359,29 +1409,121 @@ body {
   padding-right: 4px;
 }
 
-/* ---------- "Acerca de" ---------- */
+/* ---------- Panel de Configuración (SPEC 17) ---------- */
 /* Capa sobre toda la nota (dentro de ella, no ventana nueva). Clic en la capa = cerrar. */
-.about-overlay {
+.settings-overlay {
   position: absolute;
   inset: 0;
   z-index: 20;
   display: flex;
   padding: 10px;
   box-sizing: border-box;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--bg-overlay);
   -webkit-app-region: no-drag;
 }
-.about-overlay[hidden] {
+.settings-overlay[hidden] {
   display: none;
 }
-/* Si no cabe en el alto de la nota (mínimo 300 px), el panel hace scroll. */
-.about {
+/* Ocupa todo el alto de la nota: cabecera fija y secciones con scroll propio. */
+.settings-panel {
   position: relative;
   flex: 1;
-  /* Alto del contenido, centrado; como mucho el de la nota (si no, scroll). */
-  align-self: center;
-  max-height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-note);
+  border-radius: 12px;
+  background: var(--bg-footer);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-body);
+  overflow: hidden;
+}
+.settings-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-bottom: 1px solid var(--border-divider);
+}
+.settings-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 2px;
+  color: var(--text-primary);
+  font: 600 14px/20px var(--font-display);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.settings-body {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  padding: 4px 12px 14px;
+}
+.settings-body::-webkit-scrollbar {
+  width: 6px;
+}
+.settings-body::-webkit-scrollbar-thumb {
+  background: var(--bg-on);
+  border-radius: 3px;
+}
+.settings-section + .settings-section {
+  margin-top: 6px;
+}
+/* Títulos de sección en mayúsculas pequeñas. */
+.settings-section-title {
+  margin: 12px 0 8px;
+  color: var(--text-muted);
+  font: 600 10.5px/14px var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Al inicio del panel, encima de General, centrada: abre "Qué es My Sticky Notes". */
+.settings-app {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 8px 0 4px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.settings-app:hover {
+  background: var(--bg-hover);
+}
+.settings-app:focus-visible,
+.settings-info-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.settings-app .settings-app-icon {
+  margin-bottom: 6px;
+}
+/* Ventana "Qué es My Sticky Notes": sobre el panel, centrada. */
+.settings-info-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--bg-overlay);
+}
+.settings-info-overlay[hidden] {
+  display: none;
+}
+.settings-info {
+  width: 100%;
+  max-width: 260px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1390,119 +1532,544 @@ body {
   border: 1px solid var(--border-note);
   border-radius: 12px;
   background: var(--bg-footer);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  color: var(--text-body);
+  box-shadow: var(--shadow-popover);
   text-align: center;
 }
-.about::-webkit-scrollbar {
-  width: 6px;
-}
-.about::-webkit-scrollbar-thumb {
-  background: var(--bg-on);
-  border-radius: 3px;
-}
-.about-close {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-}
-.about-icon {
-  flex: none;
-  width: 48px;
-  height: 48px;
-}
-.about-name {
-  margin: 8px 0 0;
+.settings-info-title {
+  margin: 8px 0 6px;
   color: var(--text-primary);
-  font: 600 15px/20px var(--font);
+  font: 600 14px/20px var(--font-display);
 }
-.about-version {
-  margin: 2px 0 0;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-.about-lead {
-  margin: 12px 0 0;
+.settings-info-text {
+  margin: 0 0 14px;
+  color: var(--text-body);
   font-size: 12.5px;
   line-height: 18px;
 }
-.about-points {
-  margin: 8px 0 0;
-  padding: 0 0 0 16px;
-  font-size: 12px;
-  line-height: 17px;
-  color: var(--text-muted);
-  text-align: left;
+.settings-info-close {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--border-dashed);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-body);
+  font: 500 12.5px/16px var(--font);
+  cursor: pointer;
 }
-.about-points li + li {
-  margin-top: 4px;
+.settings-info-close:hover {
+  background: var(--bg-hover);
 }
-.about-card {
+.settings-app-icon {
   flex: none;
-  align-self: stretch;
+  width: 40px;
+  height: 40px;
+}
+.settings-app-name {
+  color: var(--text-primary);
+  font: 600 13.5px/18px var(--font);
+}
+.settings-app-meta {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+.settings-card {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  margin-top: 14px;
-  padding: 12px;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px;
   border: 1px solid var(--border-note);
   border-radius: 10px;
   background: var(--bg-note);
 }
-.about-card-label {
+.settings-logo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+.settings-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.settings-card-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.settings-card-label {
   color: var(--text-muted);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.about-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-top: 8px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--accent);
-  color: var(--bg-note);
-  font-size: 16px;
-  font-weight: 600;
-}
-.about-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.about-author {
-  margin-top: 8px;
+.settings-author {
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
 }
-.about-links {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 14px;
-  margin-top: 10px;
-}
-/* Botones con aspecto de enlace: abren fuera de la app (correo o navegador). */
-.about-link {
-  padding: 2px 4px;
+/* Correo: botón con aspecto de enlace (abre el cliente de correo). */
+.settings-mail {
+  max-width: 100%;
+  padding: 0;
   border: 0;
   border-radius: 4px;
   background: transparent;
   color: var(--accent);
   font: 500 12px/18px var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
-.about-link:hover {
+.settings-mail:hover {
   text-decoration: underline;
 }
-.about-link:focus-visible {
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+}
+/* Datos y Acerca de (SPEC 17): filas con icono en tarjetas (Acerca de: Información, Enlaces). */
+.settings-group + .settings-group {
+  margin-top: 10px;
+}
+.settings-group-title {
+  margin: 0 0 4px 4px;
+  color: var(--text-muted);
+  font: 500 11px/15px var(--font);
+}
+.settings-group-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid var(--border-divider);
+  border-radius: 10px;
+  background: var(--bg-hover-soft);
+}
+.settings-row-icon {
+  flex: none;
+  display: flex;
+  color: var(--text-muted);
+}
+.settings-row:hover .settings-row-icon {
+  color: var(--accent);
+}
+/* Fila de lista: enlace externo o desplegable. Texto a la izquierda, icono a la derecha. */
+.settings-row {
+  width: 100%;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-body);
+  font: 500 12.5px/18px var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+.settings-row:hover {
+  background: var(--bg-hover);
+}
+.settings-row:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+/* Mensaje de 3 s bajo "Exportar notas" (SPEC 17). */
+.settings-status {
+  margin: 0;
+  padding: 0 8px 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.settings-row > svg,
+.settings-chevron {
+  flex: none;
+  display: flex;
+  color: var(--text-muted);
+}
+.settings-row-label {
+  flex: 1;
+  min-width: 0;
+}
+.settings-chevron svg {
+  transition: transform 0.15s ease;
+}
+.settings-disclosure-toggle[aria-expanded='true'] .settings-chevron svg {
+  transform: rotate(90deg);
+}
+.settings-disclosure-body {
+  padding: 2px 8px 8px;
+}
+.settings-features {
+  margin: 0;
+  padding: 0 0 0 16px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+.settings-features li + li {
+  margin-top: 4px;
+}
+.settings-privacy {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+.switch-pill {
+  display: block;
+}
+/* Interruptores de General (SPEC 17): icono + píldora en una fila; la descripción va en el
+   tooltip. */
+.settings-switches {
+  display: flex;
+  gap: 6px;
+  padding: 2px 0 4px;
+}
+.settings-switch {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg-hover-soft);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+.settings-switch:hover {
+  background: var(--bg-hover);
+}
+.settings-switch[aria-checked='true'] {
+  color: var(--accent);
+}
+.settings-switch > svg {
+  flex: none;
+}
+.settings-switch:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+/* Opacidad (SPEC 17): campo con etiqueta arriba. */
+.settings-field {
+  padding: 6px 8px 4px;
+}
+.settings-field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-body);
+  font: 500 12.5px/18px var(--font);
+}
+/* Fila con etiqueta a la izquierda y control compacto a la derecha (Tamaño de texto). */
+.settings-inline {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  color: var(--text-body);
+  font: 500 12.5px/18px var(--font);
+}
+/* Segunda fila de General (SPEC 17): fichas como los interruptores (volumen, tamaño de texto,
+   formato de hora); el nombre va en el tooltip. */
+.settings-switches + .settings-switches {
+  padding-top: 4px;
+}
+.settings-chip {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--bg-hover-soft);
+  color: var(--text-muted);
+}
+.settings-chip > svg {
+  flex: none;
+}
+/* Selector diminuto: opciones de 22 px dentro de una pista. */
+.mini-seg {
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--bg-track);
+}
+.mini-option {
+  min-width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 11px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.mini-option:hover {
+  color: var(--text-primary);
+}
+.mini-option[aria-checked='true'] {
+  background: var(--bg-on);
+  color: var(--accent);
+}
+.mini-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* Tamaño de texto: tres "A" de menor a mayor. */
+.mini-option.text-s {
+  font-size: 9px;
+}
+.mini-option.text-m {
+  font-size: 11px;
+}
+.mini-option.text-l {
+  font-size: 13.5px;
+}
+/* Volumen del aviso (SPEC 17): perilla tipo grabadora de 24 px y el porcentaje. */
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.volume-knob {
+  flex: none;
+  display: flex;
+  border-radius: 50%;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.volume-knob:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.volume-track,
+.volume-fill {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.volume-track {
+  stroke: var(--bg-switch-off);
+}
+.volume-fill {
+  stroke: var(--accent);
+}
+.volume-cap {
+  fill: var(--bg-on);
+  transition: fill 150ms ease;
+}
+.volume-knob:hover .volume-cap,
+.volume-knob.is-dragging .volume-cap {
+  fill: var(--bg-hover);
+}
+.volume-mark {
+  stroke: var(--text-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.volume-value {
+  min-width: 34px;
+  color: var(--text-muted);
+  font: 500 11px/16px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+/* Opacidad: etiqueta y porcentaje en una fila, barra debajo. */
+.settings-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.settings-field-value {
+  color: var(--text-muted);
+  font: 500 12px/18px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+/* Barra: pista con el tramo recorrido en acento (`--range-fill`) y botón redondo. */
+.settings-range {
+  --range-fill: 100%;
+  display: block;
+  width: 100%;
+  height: 16px;
+  margin: 0 0 4px;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+.settings-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--range-fill),
+    var(--bg-switch-off) var(--range-fill)
+  );
+}
+.settings-range::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 1px solid var(--border-note);
+  border-radius: 50%;
+  background: var(--switch-knob);
+  appearance: none;
+}
+.settings-range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+/* ---------- Apariencia (SPEC 17): selector de tema ---------- */
+/* Fila "Tema" plegada: muestra y nombre del activo a la derecha. */
+.theme-current {
+  flex: none;
+  min-width: 0;
+  max-width: 55%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.theme-current .theme-swatch {
+  width: 16px;
+  height: 16px;
+}
+.theme-current .theme-swatch::after {
+  right: 1px;
+  bottom: 1px;
+  width: 6px;
+  height: 6px;
+}
+.theme-current-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Desplegada: seis muestras por fila; la descripción va en el tooltip. */
+.settings-disclosure-body.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  padding: 2px 4px 6px;
+}
+.theme-grid[hidden] {
+  display: none;
+}
+.theme-option {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.theme-option:hover .theme-swatch {
+  transform: scale(1.08);
+}
+/* Tema activo: anillo del acento alrededor de la muestra. */
+.theme-option[aria-checked='true'] .theme-swatch {
+  box-shadow:
+    0 0 0 2px var(--bg-footer),
+    0 0 0 4px var(--accent);
+}
+.theme-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* Círculo de muestra: fondo de la nota del tema con un punto del acento. */
+.theme-swatch {
+  flex: none;
+  position: relative;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-kbd);
+  border-radius: 50%;
+  background: var(--swatch-bg);
+  transition: transform 120ms ease;
+}
+.theme-swatch::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--swatch-accent);
+}
+/* Sistema: mitad Oscuro y mitad Claro, sin punto. */
+.theme-swatch.is-system {
+  background: linear-gradient(135deg, var(--swatch-bg) 50%, var(--swatch-accent) 50%);
+}
+.theme-swatch.is-system::after {
+  content: none;
+}
+.settings-row:focus-visible,
+.settings-mail:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Arcade (SPEC 17): fuente pixel ---------- */
+/* Press Start 2P es ancha y se ve nítida en múltiplos de 8 px: tamaños propios, sin negrita ni
+   espaciado, para que la fecha quepa en la cabecera a 308 px. */
+:root[data-theme='arcade'] .header-date {
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+:root[data-theme='arcade'] .day-tab {
+  font-size: 8px;
+  font-weight: 400;
+}
+:root[data-theme='arcade'] .settings-title {
+  font-size: 10px;
+  font-weight: 400;
+}
+:root[data-theme='arcade'] .settings-section-title {
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0;
 }

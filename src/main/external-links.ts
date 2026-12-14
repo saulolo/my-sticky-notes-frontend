@@ -1,11 +1,12 @@
 /**
- * Enlaces del "Acerca de". El renderer no manda URLs, manda una clave: el main solo abre estas.
+ * Enlaces del "Acerca de" (panel de Configuración, SPEC 17). El renderer no manda URLs, manda una clave: el main solo abre estas.
  * Sin `electron`: lo importa también el tipo del preload.
  */
 export const EXTERNAL_LINKS = {
   email: 'mailto:saulolo@gmail.com',
   github: 'https://github.com/saulolo',
-  repo: 'https://github.com/saulolo/my-sticky-notes-frontend'
+  repo: 'https://github.com/saulolo/my-sticky-notes-frontend',
+  license: 'https://github.com/saulolo/my-sticky-notes-frontend/blob/main/LICENSE'
 } as const
 
 export type ExternalLinkKey = keyof typeof EXTERNAL_LINKS

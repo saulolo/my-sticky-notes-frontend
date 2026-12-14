@@ -26,7 +26,18 @@ function valid(): Record<string, unknown> {
       height: null,
       width: null,
       alwaysOnTop: false,
-      hourAlerts: false
+      hourAlerts: false,
+      theme: 'dark',
+      confirmDelete: false,
+      textSize: 'normal',
+      launchAtLogin: false,
+      hourFormat: '24h',
+      opacity: 100,
+      alertVolume: 100,
+      checkSound: false,
+      celebrate: true,
+      dockSide: 'right',
+      trayMode: false
     }
   }
 }
@@ -393,7 +404,18 @@ describe('validateStoredData alto', () => {
       height: null,
       width: null,
       alwaysOnTop: false,
-      hourAlerts: false
+      hourAlerts: false,
+      theme: 'dark',
+      confirmDelete: false,
+      textSize: 'normal',
+      launchAtLogin: true,
+      hourFormat: '24h',
+      opacity: 100,
+      alertVolume: 100,
+      checkSound: false,
+      celebrate: true,
+      dockSide: 'right',
+      trayMode: false
     })
   })
 
@@ -408,7 +430,18 @@ describe('validateStoredData alto', () => {
       height: 600,
       width: null,
       alwaysOnTop: false,
-      hourAlerts: false
+      hourAlerts: false,
+      theme: 'dark',
+      confirmDelete: false,
+      textSize: 'normal',
+      launchAtLogin: true,
+      hourFormat: '24h',
+      opacity: 100,
+      alertVolume: 100,
+      checkSound: false,
+      celebrate: true,
+      dockSide: 'right',
+      trayMode: false
     })
   })
 
@@ -459,9 +492,149 @@ describe('validateStoredData alto', () => {
     ['alwaysOnTop como texto', { alwaysOnTop: 'true' }],
     ['alwaysOnTop null', { alwaysOnTop: null }],
     ['hourAlerts como texto', { hourAlerts: 'true' }],
-    ['hourAlerts null', { hourAlerts: null }]
+    ['hourAlerts null', { hourAlerts: null }],
+    ['theme null', { theme: null }],
+    ['theme desconocido', { theme: 'azul' }],
+    ['theme en mayúsculas', { theme: 'Dark' }],
+    ['theme como número', { theme: 1 }],
+    ['confirmDelete como texto', { confirmDelete: 'sí' }],
+    ['confirmDelete null', { confirmDelete: null }],
+    ['textSize como número', { textSize: 3 }],
+    ['textSize desconocido', { textSize: 'huge' }],
+    ['textSize null', { textSize: null }],
+    ['launchAtLogin como texto', { launchAtLogin: 'true' }],
+    ['launchAtLogin null', { launchAtLogin: null }],
+    ['hourFormat desconocido', { hourFormat: 'am' }],
+    ['hourFormat null', { hourFormat: null }],
+    ['opacity por debajo de 30', { opacity: 10 }],
+    ['opacity no múltiplo de 5', { opacity: 72 }],
+    ['opacity por encima de 100', { opacity: 105 }],
+    ['opacity como texto', { opacity: '80' }],
+    ['opacity null', { opacity: null }],
+    ['alertVolume por encima de 100', { alertVolume: 101 }],
+    ['alertVolume negativo', { alertVolume: -5 }],
+    ['alertVolume no entero', { alertVolume: 52.5 }],
+    ['alertVolume null', { alertVolume: null }],
+    ['checkSound como texto', { checkSound: 'sí' }],
+    ['checkSound null', { checkSound: null }],
+    ['celebrate null', { celebrate: null }],
+    ['celebrate como número', { celebrate: 1 }],
+    ['dockSide desconocido', { dockSide: 'arriba' }],
+    ['dockSide null', { dockSide: null }],
+    ['trayMode null', { trayMode: null }],
+    ['trayMode como texto', { trayMode: 'true' }]
   ])('rechaza preferencias con %s', (_name, patch) => {
     expect(validateStoredData(withWindow(patch), TODAY)).toBeNull()
+  })
+})
+
+describe('validateStoredData ajustes (SPEC 17)', () => {
+  /** Un archivo de la 1.0.0: sin ninguno de los campos nuevos. */
+  function v100(pinned: boolean): Record<string, unknown> {
+    const data = valid()
+    data.window = {
+      pinned,
+      collapsed: false,
+      x: null,
+      y: null,
+      height: null,
+      width: null,
+      alwaysOnTop: false,
+      hourAlerts: true
+    }
+    return data
+  }
+
+  it('sin los campos nuevos: tema Oscuro, sin confirmación y tamaño Normal', () => {
+    const prefs = validateStoredData(v100(false), TODAY)?.window
+    expect(prefs?.theme).toBe('dark')
+    expect(prefs?.confirmDelete).toBe(false)
+    expect(prefs?.textSize).toBe('normal')
+  })
+
+  it('sin launchAtLogin y fijada: inicio con Windows encendido', () => {
+    expect(validateStoredData(v100(true), TODAY)?.window.launchAtLogin).toBe(true)
+  })
+
+  it('sin launchAtLogin y sin fijar: inicio con Windows apagado', () => {
+    expect(validateStoredData(v100(false), TODAY)?.window.launchAtLogin).toBe(false)
+  })
+
+  it('launchAtLogin guardado manda sobre pinned', () => {
+    const data = v100(true)
+    data.window = { ...(data.window as object), launchAtLogin: false }
+    expect(validateStoredData(data, TODAY)?.window.launchAtLogin).toBe(false)
+  })
+
+  it.each([
+    'system',
+    'dark',
+    'light',
+    'gold',
+    'ember',
+    'intellij-dark',
+    'intellij-gold',
+    'nebula',
+    'nord',
+    'graphite',
+    'solarized-light',
+    'arcade'
+  ])('acepta el tema %s', (theme) => {
+    const data = v100(false)
+    data.window = { ...(data.window as object), theme }
+    expect(validateStoredData(data, TODAY)?.window.theme).toBe(theme)
+  })
+
+  it.each(['small', 'normal', 'large'])('acepta el tamaño %s', (textSize) => {
+    const data = v100(false)
+    data.window = { ...(data.window as object), textSize }
+    expect(validateStoredData(data, TODAY)?.window.textSize).toBe(textSize)
+  })
+
+  it('sin formato de hora, opacidad ni volumen: 24 h, 100 % y 100 %', () => {
+    const prefs = validateStoredData(v100(false), TODAY)?.window
+    expect(prefs?.hourFormat).toBe('24h')
+    expect(prefs?.opacity).toBe(100)
+    expect(prefs?.alertVolume).toBe(100)
+  })
+
+  it('sin los ajustes de la segunda tanda: sin tic, con celebración, a la derecha y sin bandeja', () => {
+    const prefs = validateStoredData(v100(false), TODAY)?.window
+    expect(prefs?.checkSound).toBe(false)
+    expect(prefs?.celebrate).toBe(true)
+    expect(prefs?.dockSide).toBe('right')
+    expect(prefs?.trayMode).toBe(false)
+  })
+
+  it('conserva tic, celebración, lado de anclaje y bandeja guardados', () => {
+    const data = v100(false)
+    data.window = {
+      ...(data.window as object),
+      checkSound: true,
+      celebrate: false,
+      dockSide: 'left',
+      trayMode: true
+    }
+    const prefs = validateStoredData(data, TODAY)?.window
+    expect(prefs?.checkSound).toBe(true)
+    expect(prefs?.celebrate).toBe(false)
+    expect(prefs?.dockSide).toBe('left')
+    expect(prefs?.trayMode).toBe(true)
+  })
+
+  it('conserva formato de hora, opacidad y volumen guardados', () => {
+    const data = v100(false)
+    data.window = { ...(data.window as object), hourFormat: '12h', opacity: 30, alertVolume: 0 }
+    const prefs = validateStoredData(data, TODAY)?.window
+    expect(prefs?.hourFormat).toBe('12h')
+    expect(prefs?.opacity).toBe(30)
+    expect(prefs?.alertVolume).toBe(0)
+  })
+
+  it('conserva confirmDelete guardado', () => {
+    const data = v100(false)
+    data.window = { ...(data.window as object), confirmDelete: true }
+    expect(validateStoredData(data, TODAY)?.window.confirmDelete).toBe(true)
   })
 })
 
@@ -483,7 +656,18 @@ describe('validateStoredData migración v1', () => {
         height: null,
         width: null,
         alwaysOnTop: false,
-        hourAlerts: false
+        hourAlerts: false,
+        theme: 'dark',
+        confirmDelete: false,
+        textSize: 'normal',
+        launchAtLogin: false,
+        hourFormat: '24h',
+        opacity: 100,
+        alertVolume: 100,
+        checkSound: false,
+        celebrate: true,
+        dockSide: 'right',
+        trayMode: false
       }
     })
   })

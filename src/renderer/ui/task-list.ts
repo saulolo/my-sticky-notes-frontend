@@ -1,5 +1,7 @@
-import { parseHour, type Subtask, type Task } from '../../core/domain/note'
-import { createAddRow } from './add-row'
+import { formatHour, parseHourInput } from '../../core/domain/hour-format'
+import type { Subtask, Task } from '../../core/domain/note'
+import type { HourFormat } from '../../core/domain/window-prefs'
+import { createAddRow, setHourFieldFormat } from './add-row'
 import { el } from './dom'
 import { icons } from './icons'
 
@@ -29,6 +31,8 @@ export interface TaskListOptions {
 export interface TaskListHandlers {
   onAdd(text: string, hour: number | undefined): boolean
   currentHour(): number
+  /** Formato de las horas (SPEC 17): cómo se muestran y cómo se leen al escribirlas. */
+  hourFormat(): HourFormat
   onSetTaskHour(taskId: string, hour: number): boolean
   onToggleTask(taskId: string): void
   onAddSubtask(taskId: string, text: string): boolean
@@ -36,8 +40,13 @@ export interface TaskListHandlers {
   onToggleSubtasksCollapsed(taskId: string): void
   onEditTask(taskId: string, text: string): boolean
   onEditSubtask(taskId: string, subtaskId: string, text: string): boolean
-  onDeleteTask(taskId: string): void
-  onDeleteSubtask(taskId: string, subtaskId: string): void
+  /**
+   * Papelera de una tarea. `text` sirve para la confirmación (SPEC 17); `opener` (la papelera)
+   * recibe el foco si se cancela.
+   */
+  onDeleteTask(taskId: string, text: string, opener: HTMLElement): void
+  /** Papelera de una subtarea (como `onDeleteTask`). */
+  onDeleteSubtask(taskId: string, subtaskId: string, text: string, opener: HTMLElement): void
   /** Orden manual (SPEC 08): `toIndex` es la posición final dentro de la lista del día. */
   onMoveTask(taskId: string, toIndex: number): void
   /** Orden manual de subtareas (SPEC 10): `toIndex` es la posición final dentro de la tarea. */
@@ -151,7 +160,11 @@ export function createTaskList(
   element.classList.toggle('is-template', templateMode)
   // Incrustada: sin scroll propio; el arrastre se limita a la lista y desplaza el contenedor.
   element.classList.toggle('is-embedded', options.scrollContainer !== undefined)
-  const addRow = createAddRow({ onAdd: handlers.onAdd, currentHour: handlers.currentHour })
+  const addRow = createAddRow({
+    onAdd: handlers.onAdd,
+    currentHour: handlers.currentHour,
+    hourFormat: handlers.hourFormat
+  })
   const tail = el(`<div class="list-tail"></div>`)
   element.append(addRow.element, tail)
 
@@ -216,15 +229,15 @@ export function createTaskList(
    * Vacío o inválido conserva la hora anterior.
    */
   function createHourInput(task: Task): HTMLInputElement {
-    const input = el<HTMLInputElement>(
-      `<input class="hour-edit" aria-label="Editar hora (0 a 23)" inputmode="numeric" maxlength="2" />`
-    )
-    input.value = String(task.hour)
+    const format = handlers.hourFormat()
+    const input = el<HTMLInputElement>(`<input class="hour-edit" />`)
+    setHourFieldFormat(input, format, 'Editar hora')
+    input.value = formatHour(task.hour, format)
     let settled = false
 
     const finish = (save: boolean): void => {
       settled = true
-      const hour = parseHour(input.value)
+      const hour = parseHourInput(input.value, format)
       editingHourFor = null
       render(lastTasks)
       if (save && typeof hour === 'number') handlers.onSetTaskHour(task.id, hour)
@@ -330,7 +343,7 @@ export function createTaskList(
     row.dataset.taskId = task.id
     const time = row.querySelector('.time')!
     if (editingHourFor === task.id) time.replaceWith(createHourInput(task))
-    else time.textContent = String(task.hour)
+    else time.textContent = formatHour(task.hour, handlers.hourFormat())
     const text = row.querySelector('.task-text')!
     if (isEdit) {
       text.replaceWith(
@@ -375,7 +388,8 @@ export function createTaskList(
         task,
         addingSubtaskFor === task.id,
         editing?.taskId === task.id ? (editing.subtaskId ?? '') : null,
-        editingHourFor === task.id
+        editingHourFor === task.id,
+        handlers.hourFormat()
       ])
       const cached = rowCache.get(task.id)
       if (cached && cached.key === key) return cached.node
@@ -756,9 +770,16 @@ export function createTaskList(
       render(lastTasks)
       focusInput('.sub-in')
     } else if (target.closest('.delete-task')) {
-      handlers.onDeleteTask(taskId)
+      const task = lastTasks.find((t) => t.id === taskId)
+      handlers.onDeleteTask(taskId, task?.text ?? '', target.closest<HTMLElement>('.delete-task')!)
     } else if (target.closest('.delete-sub') && subtaskId) {
-      handlers.onDeleteSubtask(taskId, subtaskId)
+      const sub = lastTasks.find((t) => t.id === taskId)?.subtasks.find((s) => s.id === subtaskId)
+      handlers.onDeleteSubtask(
+        taskId,
+        subtaskId,
+        sub?.text ?? '',
+        target.closest<HTMLElement>('.delete-sub')!
+      )
     } else if (target.closest('.task-row') && !target.closest('button, input')) {
       cancelRowToggle()
       // El segundo clic de un doble clic no programa nada: lo atiende `dblclick`.

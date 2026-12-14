@@ -1,6 +1,6 @@
 // Medidas de la ventana. Sin dependencias de Electron para poder testearlas.
 
-import { MIN_NOTE_HEIGHT, MIN_NOTE_WIDTH } from '../core/domain/window-prefs'
+import { MIN_NOTE_HEIGHT, MIN_NOTE_WIDTH, type DockSide } from '../core/domain/window-prefs'
 
 export { MIN_NOTE_HEIGHT, MIN_NOTE_WIDTH }
 
@@ -25,6 +25,13 @@ export const SHADOW_MARGIN = { top: 0, right: 60, bottom: 84, left: 60 }
  * arriba, a la derecha y abajo la ventana no tapa la barra de tareas ni el monitor vecino.
  */
 export const DOCKED_MARGIN = { top: 0, right: 0, bottom: 0, left: 60 }
+
+/** Margen de la anclada según el lado (SPEC 17): a la izquierda, la sombra va a la derecha. */
+export function dockedMargin(side: DockSide): typeof DOCKED_MARGIN {
+  return side === 'left'
+    ? { ...DOCKED_MARGIN, left: DOCKED_MARGIN.right, right: DOCKED_MARGIN.left }
+    : DOCKED_MARGIN
+}
 
 /** Ventana libre: 360 + 60 + 60 = 480. */
 export const WINDOW_WIDTH = FREE_NOTE_WIDTH + SHADOW_MARGIN.left + SHADOW_MARGIN.right
@@ -71,17 +78,18 @@ export function pickDockDisplay<D extends DisplayInfo>(displays: D[]): D {
 }
 
 /**
- * Bounds de la ventana anclada al borde derecho del área útil, a todo el alto, con `DOCKED_MARGIN`.
- * Colapsada, la cabecera queda arriba del área útil.
+ * Bounds de la ventana anclada al borde derecho (o izquierdo, SPEC 17) del área útil, a todo el
+ * alto, con `dockedMargin(side)`. Colapsada, la cabecera queda arriba del área útil.
  */
-export function dockedBounds(workArea: Rect, collapsed: boolean): Rect {
-  const width = DOCKED_NOTE_WIDTH + DOCKED_MARGIN.left + DOCKED_MARGIN.right
+export function dockedBounds(workArea: Rect, collapsed: boolean, side: DockSide = 'right'): Rect {
+  const margin = dockedMargin(side)
+  const width = DOCKED_NOTE_WIDTH + margin.left + margin.right
   const noteHeight = collapsed ? COLLAPSED_NOTE_HEIGHT : workArea.height
   return {
-    x: workArea.x + workArea.width - width,
+    x: side === 'left' ? workArea.x : workArea.x + workArea.width - width,
     y: workArea.y,
     width,
-    height: noteHeight + DOCKED_MARGIN.top + DOCKED_MARGIN.bottom
+    height: noteHeight + margin.top + margin.bottom
   }
 }
 

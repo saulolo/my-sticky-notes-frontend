@@ -4,7 +4,14 @@ import {
   type BrowserWindowConstructorOptions,
   type Display
 } from 'electron'
-import type { WindowPrefs, WindowState } from '../core/domain/window-prefs'
+import type {
+  DockSide,
+  HourFormat,
+  TextSize,
+  ThemeId,
+  WindowPrefs,
+  WindowState
+} from '../core/domain/window-prefs'
 import type { JsonNoteRepository } from './json-note-repository'
 import {
   SHADOW_MARGIN,
@@ -29,6 +36,9 @@ export const DOCKED_CHANNEL = 'window:docked'
 
 /** Canal main → renderer: ir a la pestaña Hoy y expandir (clic en el aviso por hora). */
 export const OPEN_TODAY_CHANNEL = 'alert:open-today'
+
+/** Canal main → renderer: "Salir" desde la bandeja; el renderer guarda y cierra (SPEC 17). */
+export const REQUEST_QUIT_CHANNEL = 'app:request-quit'
 
 export type ResizeEdge = 'top' | 'bottom' | 'left' | 'right'
 
@@ -58,17 +68,17 @@ export class WindowControls {
   private window: BrowserWindow | null = null
   private moveTimer: ReturnType<typeof setTimeout> | null = null
   private drag: ResizeDrag | null = null
-  private readonly onPinnedChange: (pinned: boolean) => void
+  private readonly onLaunchAtLoginChange: (launchAtLogin: boolean) => void
 
-  /** `onPinnedChange`: se llama al fijar o desfijar (inicio automático con Windows). */
+  /** `onLaunchAtLoginChange`: se llama al cambiar "Iniciar con Windows" (SPEC 17). */
   constructor(
     repository: JsonNoteRepository,
     initial: WindowPrefs,
-    onPinnedChange: (pinned: boolean) => void = () => {}
+    onLaunchAtLoginChange: (launchAtLogin: boolean) => void = () => {}
   ) {
     this.repository = repository
     this.prefs = initial
-    this.onPinnedChange = onPinnedChange
+    this.onLaunchAtLoginChange = onLaunchAtLoginChange
   }
 
   get docked(): boolean {
@@ -82,9 +92,20 @@ export class WindowControls {
   /** Opciones de creación según las preferencias guardadas. Fijada, la ventana nace anclada. */
   windowOptions(): BrowserWindowConstructorOptions {
     const { alwaysOnTop } = this.prefs
-    if (this.docked) return { ...this.dockedRect(), movable: false, alwaysOnTop }
+    // Opacidad guardada (SPEC 17) desde el primer fotograma.
+    const opacity = this.opacityFraction()
+    // Bandeja del sistema (SPEC 17): fuera de la barra de tareas desde que nace.
+    const skipTaskbar = this.prefs.trayMode === true
+    if (this.docked) {
+      return { ...this.dockedRect(), movable: false, alwaysOnTop, opacity, skipTaskbar }
+    }
     // Sin posición guardada, o si quedó fuera de pantalla: centrada en el monitor principal.
-    return { ...this.freeRect(), alwaysOnTop }
+    return { ...this.freeRect(), alwaysOnTop, opacity, skipTaskbar }
+  }
+
+  /** Opacidad de la ventana de 0.3 a 1 (pref en %, ausente = 100). */
+  private opacityFraction(): number {
+    return (this.prefs.opacity ?? 100) / 100
   }
 
   attach(window: BrowserWindow): void {
@@ -127,7 +148,6 @@ export class WindowControls {
     // Antes de anclar se guarda la posición libre, para restaurarla al desfijar.
     if (pinned) this.persistPosition()
     this.update({ pinned })
-    this.onPinnedChange(pinned)
     if (!window || window.isDestroyed()) return
     window.setMovable(!pinned)
     this.applyBounds(pinned ? this.dockedRect() : this.freeRect())
@@ -138,6 +158,130 @@ export class WindowControls {
   setHourAlerts(hourAlerts: boolean): void {
     if (hourAlerts === this.prefs.hourAlerts) return
     this.update({ hourAlerts })
+  }
+
+  /** Tema de la nota (SPEC 17): solo se guarda; lo pinta el renderer. */
+  setTheme(theme: ThemeId): void {
+    if (theme === this.prefs.theme) return
+    this.update({ theme })
+  }
+
+  /** Preguntar antes de borrar (SPEC 17): solo se guarda; pregunta el renderer. */
+  setConfirmDelete(confirmDelete: boolean): void {
+    if (confirmDelete === this.prefs.confirmDelete) return
+    this.update({ confirmDelete })
+  }
+
+  /** Tamaño del texto del contenido (SPEC 17): solo se guarda; lo aplica el renderer. */
+  setTextSize(textSize: TextSize): void {
+    if (textSize === this.prefs.textSize) return
+    this.update({ textSize })
+  }
+
+  /** Formato de hora (SPEC 17, añadido): solo se guarda; lo aplica el renderer. */
+  setHourFormat(hourFormat: HourFormat): void {
+    if (hourFormat === this.prefs.hourFormat) return
+    this.update({ hourFormat })
+  }
+
+  /** Volumen del aviso en % (SPEC 17, añadido): solo se guarda; suena en el renderer. */
+  setAlertVolume(alertVolume: number): void {
+    if (alertVolume === this.prefs.alertVolume) return
+    this.update({ alertVolume })
+  }
+
+  /** Sonido al marcar (SPEC 17, añadido): solo se guarda; suena en el renderer. */
+  setCheckSound(checkSound: boolean): void {
+    if (checkSound === this.prefs.checkSound) return
+    this.update({ checkSound })
+  }
+
+  /** Celebración al completar el día (SPEC 17, añadido): solo se guarda; la pinta el renderer. */
+  setCelebrate(celebrate: boolean): void {
+    if (celebrate === this.prefs.celebrate) return
+    this.update({ celebrate })
+  }
+
+  /**
+   * Lado de anclaje (SPEC 17, añadido): se guarda; anclada, la nota pasa al otro borde al instante
+   * (el renderer ya cambió sus márgenes).
+   */
+  setDockSide(dockSide: DockSide): void {
+    if (dockSide === this.prefs.dockSide) return
+    this.update({ dockSide })
+    if (this.docked) this.applyBounds(this.dockedRect())
+  }
+
+  /** Avisa a quien gestiona el icono de la bandeja (index.ts) cuando cambia el ajuste. */
+  onTrayModeChange: (trayMode: boolean) => void = () => {}
+
+  get trayMode(): boolean {
+    return this.prefs.trayMode === true
+  }
+
+  /**
+   * Bandeja del sistema (SPEC 17, añadido): se guarda, pone o quita el icono y saca la nota de la
+   * barra de tareas (o la devuelve). Al apagarla, una nota oculta vuelve a verse.
+   */
+  setTrayMode(trayMode: boolean): void {
+    if (trayMode === this.prefs.trayMode) return
+    this.update({ trayMode })
+    this.onTrayModeChange(trayMode)
+    const window = this.window
+    if (!window || window.isDestroyed()) return
+    window.setSkipTaskbar(trayMode)
+    if (!trayMode && !window.isVisible()) this.show()
+  }
+
+  /** Muestra la nota al frente (bandeja, segunda instancia): restaura, muestra y enfoca. */
+  show(): void {
+    const window = this.window
+    if (!window || window.isDestroyed()) return
+    if (window.isMinimized()) window.restore()
+    window.show()
+    window.focus()
+  }
+
+  /** Clic en el icono de la bandeja: oculta la nota si se ve; si no, la muestra. */
+  toggleVisible(): void {
+    const window = this.window
+    if (!window || window.isDestroyed()) return
+    if (window.isVisible() && !window.isMinimized()) this.hide()
+    else this.show()
+  }
+
+  /** Oculta la nota (con bandeja). Antes guarda una posición libre pendiente. */
+  private hide(): void {
+    const window = this.window
+    if (!window || window.isDestroyed()) return
+    this.persistPosition()
+    window.hide()
+  }
+
+  /**
+   * "Salir" de la bandeja: el renderer guarda lo pendiente y cierra con `window:close`. Si no
+   * contesta (ventana ya cerrada o colgada), `fallback` cierra igual.
+   */
+  requestQuit(fallback: () => void): void {
+    const window = this.window
+    if (!window || window.isDestroyed()) return fallback()
+    window.webContents.send(REQUEST_QUIT_CHANNEL)
+    setTimeout(fallback, 3000)
+  }
+
+  /** Opacidad de la ventana en % (SPEC 17, añadido): se aplica al instante y se guarda. */
+  setOpacity(opacity: number): void {
+    if (opacity === this.prefs.opacity) return
+    this.update({ opacity })
+    const window = this.window
+    if (window && !window.isDestroyed()) window.setOpacity(this.opacityFraction())
+  }
+
+  /** Iniciar con Windows (SPEC 17): se guarda y se registra o quita del inicio de sesión. */
+  setLaunchAtLogin(launchAtLogin: boolean): void {
+    if (launchAtLogin === this.prefs.launchAtLogin) return
+    this.update({ launchAtLogin })
+    this.onLaunchAtLoginChange(launchAtLogin)
   }
 
   /** Siempre encima de las demás ventanas, libre o anclada. Se guarda al instante. */
@@ -234,10 +378,14 @@ export class WindowControls {
     window.webContents.send(OPEN_TODAY_CHANNEL)
   }
 
-  /** Minimizado nativo a la barra de tareas. No añade nada a las preferencias (el estado minimizado no se guarda). */
+  /**
+   * Minimizado nativo a la barra de tareas. No añade nada a las preferencias (el estado minimizado
+   * no se guarda). Con la bandeja (SPEC 17) no hay barra: la nota se oculta.
+   */
   minimize(): void {
     const window = this.window
     if (!window || window.isDestroyed()) return
+    if (this.trayMode) return this.hide()
     // Se guarda antes una posición libre pendiente (debounce): minimizada ya no se puede leer.
     this.persistPosition()
     window.minimize()
@@ -267,7 +415,11 @@ export class WindowControls {
 
   /** Bounds anclados (todo el alto) en el monitor de anclaje actual. */
   private dockedRect(): Rect {
-    return dockedBounds(this.dockDisplay().workArea, this.prefs.collapsed)
+    return dockedBounds(
+      this.dockDisplay().workArea,
+      this.prefs.collapsed,
+      this.prefs.dockSide ?? 'right'
+    )
   }
 
   /** Bounds libres guardados. Sin posición o fuera de pantalla: centrada en el monitor principal. */

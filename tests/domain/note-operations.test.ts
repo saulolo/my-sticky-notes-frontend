@@ -9,8 +9,10 @@ import {
   deleteAllTasks,
   deleteSubtask,
   deleteTask,
+  doneInDays,
   editSubtask,
   editTask,
+  justCompleted,
   moveSubtask,
   moveSubtaskToTask,
   moveTask,
@@ -551,6 +553,49 @@ describe('deleteTask / deleteSubtask', () => {
     const note = noteWith()
     expect(deleteTask(note, 'nope')).toBe(note)
     expect(deleteSubtask(note, 't1', 'nope')).toBe(note)
+  })
+})
+
+describe('doneInDays', () => {
+  it('suma tareas y subtareas hechas de todos los días', () => {
+    let note = noteWith()
+    note = addTask(note, '2026-11-13', 'Mañana', { id: 'm', now: at(8) })
+    expect(doneInDays(note)).toBe(0)
+    note = toggleTask(note, 't2')
+    note = toggleSubtask(note, 't1', 's1')
+    note = toggleTask(note, 'm')
+    expect(doneInDays(note)).toBe(3)
+  })
+
+  it('no cuenta las plantillas', () => {
+    let note = addTemplateGroup(createEmptyNote(), 'G', 'g')
+    note = addTemplateTask(note, 'g', 'x', { id: 'x', now: at(8) })
+    expect(doneInDays(note)).toBe(0)
+  })
+})
+
+describe('justCompleted', () => {
+  const p = (done: number, total: number): ReturnType<typeof progress> => ({
+    done,
+    total,
+    percent: total === 0 ? 0 : Math.round((done / total) * 100)
+  })
+
+  it('de casi todo a todo hecho: sí', () => {
+    expect(justCompleted(p(2, 3), p(3, 3))).toBe(true)
+  })
+
+  it('ya estaba completo (p. ej. editar o mover): no', () => {
+    expect(justCompleted(p(3, 3), p(3, 3))).toBe(false)
+  })
+
+  it('sigue faltando algo o se desmarcó: no', () => {
+    expect(justCompleted(p(1, 3), p(2, 3))).toBe(false)
+    expect(justCompleted(p(3, 3), p(2, 3))).toBe(false)
+  })
+
+  it('día vacío: no', () => {
+    expect(justCompleted(p(0, 0), p(0, 0))).toBe(false)
   })
 })
 

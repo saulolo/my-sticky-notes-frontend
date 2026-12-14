@@ -79,6 +79,12 @@ describe('alertMessage', () => {
     expect(alertMessage(9, tasks(1)).title).toBe('Es hora: 09:00')
   })
 
+  it('en 12 h, el título dice a. m./p. m. (SPEC 17)', () => {
+    expect(alertMessage(14, tasks(1), '12h').title).toBe('Es hora: 2:00 p. m.')
+    expect(alertMessage(9, tasks(1), '12h').title).toBe('Es hora: 9:00 a. m.')
+    expect(alertMessage(14, tasks(1), '24h').title).toBe('Es hora: 14:00')
+  })
+
   it('una tarea', () => {
     expect(alertMessage(14, tasks(1)).body).toBe('Tarea 1')
   })

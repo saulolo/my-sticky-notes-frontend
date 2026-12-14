@@ -40,7 +40,8 @@ describe('JsonNoteRepository.load', () => {
         y: null,
         height: null,
         width: null,
-        alwaysOnTop: false, hourAlerts: false
+        alwaysOnTop: false, hourAlerts: false,
+        theme: 'dark', confirmDelete: false, textSize: 'normal', launchAtLogin: false, hourFormat: '24h', opacity: 100, alertVolume: 100, checkSound: false, celebrate: true, dockSide: 'right', trayMode: false
       }
     })
     expect(await readdir(dir)).toEqual([])
@@ -53,7 +54,7 @@ describe('JsonNoteRepository.load', () => {
         id: 't1',
         now: new Date(2026, 10, 12, 9)
       }),
-      window: { pinned: true, collapsed: false, x: 50, y: 60, height: 700, width: null, alwaysOnTop: true, hourAlerts: false }
+      window: { pinned: true, collapsed: false, x: 50, y: 60, height: 700, width: null, alwaysOnTop: true, hourAlerts: false, theme: 'nord', confirmDelete: true, textSize: 'large', launchAtLogin: false, hourFormat: '24h', opacity: 100, alertVolume: 100, checkSound: false, celebrate: true, dockSide: 'right', trayMode: false }
     }
     await writeFile(file, JSON.stringify(stored), 'utf8')
     expect(await repo().load()).toEqual(stored)
@@ -117,7 +118,7 @@ describe('JsonNoteRepository.load', () => {
     expect(data).toEqual({
       version: 3,
       note: { days: { [TODAY]: tasks } },
-      window: { pinned: true, collapsed: false, x: 5, y: 6, height: null, width: null, alwaysOnTop: false, hourAlerts: false }
+      window: { pinned: true, collapsed: false, x: 5, y: 6, height: null, width: null, alwaysOnTop: false, hourAlerts: false, theme: 'dark', confirmDelete: false, textSize: 'normal', launchAtLogin: true, hourFormat: '24h', opacity: 100, alertVolume: 100, checkSound: false, celebrate: true, dockSide: 'right', trayMode: false }
     })
     // Leer no reescribe el archivo.
     expect(JSON.parse(await readFile(file, 'utf8')).version).toBe(1)
@@ -195,8 +196,11 @@ describe('JsonNoteRepository.save', () => {
       y: 20,
       height: 700,
       width: 420,
-      alwaysOnTop: true, hourAlerts: false
-    }
+      alwaysOnTop: true, hourAlerts: false,
+      theme: 'arcade', confirmDelete: true, textSize: 'small', launchAtLogin: false,
+      hourFormat: '12h', opacity: 80, alertVolume: 40,
+      checkSound: true, celebrate: false, dockSide: 'left', trayMode: true
+    } as const
     await first.saveWindowPrefs(prefs)
 
     const data = await repo().load()
@@ -233,5 +237,49 @@ describe('JsonNoteRepository.save', () => {
     await expect(r.saveNote({ days: 5 } as never)).rejects.toThrow()
     await expect(r.saveNote({ tasks: [] } as never)).rejects.toThrow()
     expect(await readdir(dir)).toEqual([])
+  })
+})
+
+describe('JsonNoteRepository.exportTo (SPEC 17)', () => {
+  it('la copia es idéntica a note.json, con los guardados pendientes incluidos', async () => {
+    const r = repo()
+    await r.load()
+    // Sin esperar: exportTo debe esperar la escritura antes de copiar.
+    void r.saveNote({ days: { [TODAY]: [] } })
+    const dest = join(dir, 'copia.json')
+    await r.exportTo(dest)
+    expect(await readFile(dest, 'utf8')).toBe(await readFile(file, 'utf8'))
+    expect(JSON.parse(await readFile(dest, 'utf8')).note.days).toEqual({ [TODAY]: [] })
+  })
+
+  it('copia los bytes tal cual (no reescribe el formato)', async () => {
+    const raw = JSON.stringify({
+      version: 3,
+      note: { days: {} },
+      window: { pinned: false, collapsed: false, x: null, y: null }
+    })
+    await writeFile(file, raw, 'utf8')
+    const r = repo()
+    await r.load()
+    const dest = join(dir, 'copia.json')
+    await r.exportTo(dest)
+    expect(await readFile(dest, 'utf8')).toBe(raw)
+  })
+
+  it('sin note.json todavía, escribe lo que se guardaría', async () => {
+    const r = repo()
+    await r.load()
+    const dest = join(dir, 'copia.json')
+    await r.exportTo(dest)
+    const exported = JSON.parse(await readFile(dest, 'utf8'))
+    expect(exported.version).toBe(3)
+    expect(exported.note).toEqual({ days: {} })
+  })
+
+  it('un destino imposible rechaza', async () => {
+    const r = repo()
+    await r.load()
+    await r.saveNote({ days: {} })
+    await expect(r.exportTo(join(dir, 'no-existe', 'copia.json'))).rejects.toThrow()
   })
 })
