@@ -48,6 +48,8 @@ Cada día empieza limpio, con un clic traes las tareas de ayer, la vistes con 12
 - [✒️ Autor](#️-autor)
 - [🎁 Propósito y agradecimientos](#-propósito-y-agradecimientos)
 - [📜 Créditos y contacto](#-créditos-y-contacto)
+- [⚖️ Aviso legal](#️-aviso-legal)
+- [🗂️ Metadatos del documento](#️-metadatos-del-documento)
 
 ---
 
@@ -552,28 +554,35 @@ Electron 44, electron-vite 6, Vite 8, TypeScript 5.9, Vitest 3, ESLint 10, Prett
 
 ## ✒️ Autor
 
-¡Hola! Soy **Saul Echeverri Duque**, creador y desarrollador de este proyecto. Te comparto un poco sobre mi formación y experiencia.
+<p align="center">
+  <img src="docs/img/logo-saul-redondo.png" width="96" alt="Logo personal de Saul Echeverri"><br>
+  <strong>Saul Echeverri Duque (Saulolo)</strong><br>
+  <sub>Desarrollador de software, traductor y gamer</sub>
+</p>
 
-### Formación académica
+<p align="center">
+  <a href="https://github.com/saulolo"><img src="https://img.shields.io/badge/GitHub-saulolo-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub saulolo"></a>
+  <a href="mailto:saulolo@gmail.com"><img src="https://img.shields.io/badge/Correo-saulolo%40gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Correo saulolo@gmail.com"></a>
+  <a href="https://www.linkedin.com/in/saul-echeverri-duque"><img src="https://img.shields.io/badge/LinkedIn-saul--echeverri--duque-0A66C2?style=flat-square" alt="LinkedIn saul-echeverri-duque"></a>
+</p>
 
-- Tecnólogo en **Análisis y Desarrollo de Software** · SENA.
-- **Ingeniero de Software** · Universidad de Antioquia, Colombia.
-- Más de **6 años** de experiencia en desarrollo de software, con microservicios en **Java, Spring Boot y Angular**.
+¡Hola! Soy Saul 👋. De día escribo código; de noche, cuando el trabajo lo permite, sigo subiendo de nivel en algún RPG. Entre una cosa y otra se me escapaban las tareas del día, así que hice la nota que quería tener: pegada al escritorio, sin cuentas y sin internet.
 
-### Trayectoria profesional
+Una nota adhesiva resultó tener su propia lista de pendientes: una ventana sin marco que se ancla a la pantalla correcta con tres monitores, un orden manual que se arrastra sin perder clics, un aviso que suena a la hora en punto aunque la nota esté minimizada y 12 temas que se leen bien de día y de noche. Todo salió igual que en el trabajo: una spec a la vez, con pruebas y sin rendirse.
 
-Desarrollador de software con sólida experiencia en el ecosistema Java y en soluciones enfocadas en productividad, escalabilidad y buenas prácticas de ingeniería. He aportado valor técnico en empresas del sector tecnológico y financiero:
+**🎓 Formación**
 
-| Empresa | Rol |
-|---|---|
-| [IAS Software](https://www.ias.com.co/) | Desarrollador de Software Full Stack |
-| [Cidenet](https://cidenet.net/) | Analista de Desarrollo |
-| Convertic | Analista de Desarrollo |
+- Ingeniero de Software (Universidad de Antioquia y SENA, Colombia).
 
-### Pasión por la programación
+**💼 Trayectoria**
 
-- Mi viaje en la programación comenzó en **2020** y desde entonces he estado inmerso en el universo del desarrollo de software.
-- Mi principal área de enfoque es **Java y Angular**, pero este proyecto demuestra que las buenas prácticas (arquitectura por capas, dominio puro y testeable, separación entre lógica y presentación) aplican en cualquier tecnología: aquí, en una app de escritorio con **Electron y TypeScript sin frameworks de UI**.
+Más de 7 años desarrollando microservicios con Java, Spring Boot y Angular, programando desde 2019:
+
+- [IAS Software](https://www.ias.com.co/): Desarrollador de Software Full Stack
+- [Cidenet](https://cidenet.net/): Analista de Desarrollo
+- Convertic: Analista de Desarrollo
+
+¿Encontraste un error o tienes una sugerencia? Abre un *issue* en este repositorio. Y si quieres hablar de código o de juegos, escríbeme: las dos conversaciones me gustan igual. 🎮
 
 ---
 
@@ -591,34 +600,43 @@ Gracias a quienes la prueban, la usan y comparten sus ideas para mejorarla.
 
 ## 📜 Créditos y contacto
 
-Este proyecto fue desarrollado por **[Saul Echeverri](https://github.com/saulolo)** para organizar mis tareas diarias, pero es útil para cualquier persona que quiera una lista de tareas simple y siempre visible en Windows.
+- **[Electron](https://www.electronjs.org/)** y **[electron-vite](https://electron-vite.org/)**, sobre los que corre la app.
+- **[Inter](https://rsms.me/inter/)**, de Rasmus Andersson, y **[Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P)**, de CodeMan38 (tema Arcade), ambas con licencia SIL Open Font License.
+- El **Sticky Notes de Windows**, por la idea de una nota siempre a mano y el panel de Configuración que inspiró el de esta.
 
-Agradezco sinceramente el tiempo dedicado a revisar este proyecto. Valoro cualquier feedback técnico sobre las decisiones de arquitectura, diseño y buenas prácticas aplicadas, y quedo a disposición para profundizar en cualquier detalle de la implementación.
+App hecha por [Saul Echeverri](https://github.com/saulolo). Si quieres escribirme:
 
-<div align="center">
-
-[![GitHub](https://img.shields.io/badge/GitHub-saulolo-151b27?style=for-the-badge&logo=github&logoColor=white)](https://github.com/saulolo)
-[![Correo](https://img.shields.io/badge/Correo-saulolo%40gmail.com-ea4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:saulolo@gmail.com)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Saul%20Echeverri%20Duque-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/saul-echeverri-duque/)
-
-</div>
+- GitHub: [github.com/saulolo](https://github.com/saulolo) 🌐
+- Correo electrónico: [saulolo@gmail.com](mailto:saulolo@gmail.com) 📧
+- LinkedIn: [linkedin.com/in/saul-echeverri-duque](https://www.linkedin.com/in/saul-echeverri-duque/) 💼
 
 ---
 
-### Metadatos del documento
+## ⚖️ Aviso legal
 
-| Campo | Detalles |
-|:---|:---|
-| **Título** | My Sticky Notes |
-| **Autor** | Saul Echeverri |
-| **Versión** | 2.0.0 |
-| **Licencia** | MIT (ver [`LICENSE`](LICENSE)) |
-| **Fecha de creación** | 12 de noviembre de 2026 |
-| **Última actualización** | 13 de diciembre de 2026 |
-| **Notas adicionales** | App de escritorio para Windows (Electron + TypeScript, sin framework de UI) con una lista de tareas por día, botón para traer las tareas de ayer, orden manual, plantillas, bloc de notas por día, aviso sonoro por hora, anclaje al borde de la pantalla, panel de configuración con 12 temas, bandeja del sistema, exportación de notas y guardado local. |
+My Sticky Notes es un proyecto personal, gratuito y de código abierto con licencia [MIT](LICENSE), sin relación con Microsoft. Windows y Sticky Notes son marcas de Microsoft Corporation. Se ofrece tal cual, sin garantías: tus notas se guardan solo en tu PC, así que guarda una copia con **Exportar notas** si son importantes.
 
 ---
 
-<div align="center">
-<sub>Hecho para organizar el día · Colombia</sub>
-</div>
+## 🗂️ Metadatos del documento
+
+| Campo | Valor |
+| :---- | :---- |
+| Título | My Sticky Notes |
+| Autor | Saul Echeverri (Saulolo) |
+| Versión | 2.0.0 |
+| Licencia | MIT (ver [`LICENSE`](LICENSE)) |
+| Fecha de creación | 12 de noviembre de 2026 |
+| Última actualización | Diciembre de 2026 |
+| Notas | App de escritorio para Windows (Electron + TypeScript, sin framework de UI). Cada función nace de una spec en [`specs/`](specs/); detalles técnicos en [🛠️ Para desarrolladores](#️-para-desarrolladores). |
+
+---
+
+<p align="center">
+  Hecho por <strong>Saulolo</strong><br>
+  saulolo@gmail.com
+</p>
+
+<p align="center">
+  <img src="docs/img/logo-saul-redondo.png" width="48" align="middle" alt="Logo personal de Saul Echeverri">
+</p>
