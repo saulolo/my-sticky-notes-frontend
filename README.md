@@ -12,14 +12,14 @@ Cada día empieza limpio, con un clic traes las tareas de ayer, la vistes con 12
 <sub>**My Sticky Notes · Organiza tu día sin salir del escritorio.**</sub>
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d4?style=for-the-badge&logo=windows&logoColor=white)
-![Versión](https://img.shields.io/badge/versión-1.0.0-F5C451?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-2.0.0-F5C451?style=for-the-badge)
 ![100% local](https://img.shields.io/badge/datos-100%25%20en%20tu%20PC-34c38f?style=for-the-badge)
 ![Electron + TypeScript](https://img.shields.io/badge/Electron%20·%20TypeScript-vanilla-252526?style=for-the-badge&logo=electron&logoColor=white)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-a1a1aa?style=for-the-badge)
 
 <br>
 
-[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-My%20Sticky%20Notes%20Setup%201.0.0.exe-F5C451?style=for-the-badge&labelColor=252526)](https://github.com/saulolo/my-sticky-notes-frontend/releases/latest)
+[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-My%20Sticky%20Notes%20Setup%202.0.0.exe-F5C451?style=for-the-badge&labelColor=252526)](https://github.com/saulolo/my-sticky-notes-frontend/releases/latest)
 
 <br>
 
@@ -86,7 +86,7 @@ Cada día empieza limpio, con un clic traes las tareas de ayer, la vistes con 12
 
 ## 🆕 Novedades
 
-### Configuración y temas *(próxima versión)*
+### 2.0.0
 
 El engranaje de la cabecera abre ahora un **panel de Configuración** completo (ver [⚙️ Configuración](#️-configuración)):
 
@@ -97,6 +97,8 @@ El engranaje de la cabecera abre ahora un **panel de Configuración** completo (
 - **[Datos](#datos):** exportar tus notas a un archivo y abrir la carpeta de datos.
 - **Pestañas en orden del tiempo:** **Mañana · Hoy · Ayer**.
 - **Borrar todas** solo aparece cuando todas las tareas del día están hechas.
+- **[Anclaje en la pantalla de más a la izquierda](#6-fijar-colapsar-y-minimizar):** al fijarla, la nota se ancla siempre en esa pantalla, esté donde esté.
+- **[Nota del día contraíble](#4-notas-del-día):** se contrae a una línea con su primer renglón y cada día recuerda cómo la dejaste.
 
 <table>
 <tr>
@@ -105,6 +107,8 @@ El engranaje de la cabecera abre ahora un **panel de Configuración** completo (
 <td align="center" width="33%"><img src="docs/img/tema-arcade.png" alt="La nota con el tema Arcade y su fuente pixel en la fecha y las pestañas" width="220"><br><sub><b>Arcade</b>, con fuente pixel</sub></td>
 </tr>
 </table>
+
+Al actualizar desde la 1.0.0 tus notas y ajustes se conservan, y el inicio con Windows sigue como estaba (activo si la nota estaba fijada).
 
 ### 1.0.0
 
@@ -132,7 +136,7 @@ Al actualizar desde la 0.1.0 tus tareas se conservan; cada día se ordena por ho
 
 ## 🚀 Instalación
 
-<p align="center"><img src="docs/img/instalador.png" alt="Bienvenida del asistente de instalación de la versión 1.0.0" width="500"></p>
+<p align="center"><img src="docs/img/instalador.png" alt="Bienvenida del asistente de instalación de la versión 2.0.0" width="500"></p>
 
 **1. Descarga** → `My Sticky Notes Setup <versión>.exe` desde [Releases](https://github.com/saulolo/my-sticky-notes-frontend/releases).
 
@@ -174,7 +178,7 @@ La cabecera tiene dos filas. Arrastra la fila de arriba para mover la nota.
 - Cada tarea tiene casilla, hora, texto y botones para **añadir subtarea** y **eliminar**.
 - **Doble clic** en el texto o la hora para editarlos. Cambiar la hora no mueve la tarea.
 - **Formato de hora:** en 24 h la etiqueta dice `14`; en 12 h, `2 p. m.` (mediodía `12 p. m.`, medianoche `12 a. m.`). En 12 h puedes escribir `2p`, `2 pm`, `2 p. m.` o `14`; un número solo se toma como 24 h. Se cambia en [Configuración → General](#general).
-- **Arrastra** una tarea (clic sostenido en la fila, fuera de la casilla y los botones) para ponerla donde quieras. Las nuevas se añaden al final. Funciona en Ayer, Hoy, Mañana y el historial.
+- **Arrastra** una tarea (clic sostenido en la fila, fuera de la casilla y los botones) para ponerla donde quieras. Las nuevas se añaden al final. Funciona en Mañana, Hoy, Ayer y el historial.
 - Una sola capa de **subtareas**, con borde a la izquierda. Un contador `hechas/total` (por ejemplo `1/3`; en color de acento cuando están todas hechas) y un botón con chevron al pasar el mouse las contraen o expanden. También un **clic** en la fila de la tarea (el doble clic sigue editando).
 - **Arrastra** una subtarea (clic sostenido en su fila, fuera de la casilla y la papelera) para reordenarla entre sus hermanas, o suéltala sobre **otra tarea del mismo día** para pasársela (queda como su última subtarea si no tenía o estaba contraída, y conserva su estado). **Esc** cancela.
 - Marcar una tarea **no** marca sus subtareas.
@@ -515,7 +519,7 @@ src/
   renderer/    UI en TypeScript vanilla (ui/ con el panel settings.ts, styles/ con los temas en tokens.css,
                assets/ con la fuente pixel de Arcade y el mp3 del aviso, infrastructure/)
 tests/         domain, application, main (lógica de ventana, carpetas y autoarranque sin Electron)
-specs/         especificaciones (01 nota de escritorio … 08 orden manual de tareas … 11 aviso sonoro por hora … 13 bloc de notas por día … 14 instalador 1.0.0 … 16 contraer la nota del día … 17 panel de configuración y temas)
+specs/         especificaciones (01 nota de escritorio … 08 orden manual de tareas … 11 aviso sonoro por hora … 13 bloc de notas por día … 14 instalador 1.0.0 … 16 contraer la nota del día … 17 panel de configuración y temas … 18 instalador 2.0.0)
 build/         recursos del instalador: icono, logo del autor, cabecera, installer.nsh
 scripts/       make-installer-art.mjs (npm run art)
 docs/          mockup de referencia (references/) e imágenes del README (img/)
@@ -607,7 +611,7 @@ Agradezco sinceramente el tiempo dedicado a revisar este proyecto. Valoro cualqu
 |:---|:---|
 | **Título** | My Sticky Notes |
 | **Autor** | Saul Echeverri |
-| **Versión** | 1.0.0 |
+| **Versión** | 2.0.0 |
 | **Licencia** | MIT (ver [`LICENSE`](LICENSE)) |
 | **Fecha de creación** | 12 de noviembre de 2026 |
 | **Última actualización** | 13 de diciembre de 2026 |
